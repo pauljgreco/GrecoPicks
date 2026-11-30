@@ -20,6 +20,9 @@
 - Blank picks stay uncounted until filled. I can mark a blank as "missed" = loss.
 - Only I (Paul) can override or enter late picks.
 - Records are each person's own weekly and season record — not head-to-head.
+- Exception: another person's profile shows a view-only "Head to head" section
+  (this season: weeks won, wins when picks differed, picked the same; playoffs separate).
+  It never changes records, the leaderboard, crowns or poops.
 - Leaderboard for everyone.
 
 ## Players and groups
