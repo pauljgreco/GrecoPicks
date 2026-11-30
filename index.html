@@ -833,7 +833,7 @@
 
 <script>
   // ---------- Who is this? (key comes from the personal link, then is remembered) ----------
-  const APP_VERSION = '2.29.3';
+  const APP_VERSION = '2.29.4';
   const params = new URLSearchParams(location.search);
   const urlKey = (params.get('k') || '').toLowerCase();
   let KEY = '';
@@ -2687,6 +2687,42 @@
 
   // ---------- Profile (tap a name) ----------
   let profGr=null;
+  // Head to head (view-only, this season): you vs the person whose profile is open. Finished games only; records don't change.
+  let profId=null, h2hLoading=false;
+  function h2hHtml(id,name){
+    const cs=curSeason(), h=hist[cs], meId=state.me.id;
+    if(!h){
+      if(cs&&!h2hLoading){ h2hLoading=true;
+        api('history',{season:cs}).then(d=>{ hist[cs]=d; noteNames(d.players); noteJoined(d);
+          if(profId===id&&document.getElementById('profile').classList.contains('on')&&!document.getElementById('pName')) openProfile(id); })
+          .catch(()=>{}).finally(()=>{ h2hLoading=false; }); }
+      return '';
+    }
+    const games={}; (h.games||[]).forEach(g=>{ games[g.id]=g; });
+    const pk={}; (h.picks||[]).forEach(r=>{ if(r[1]===meId||r[1]===id) pk[r[0]+'|'+r[1]]={pick:r[2],res:r[3]}; });
+    const reg={same:0,total:0,me:0,them:0}, po={me:0,them:0,diff:0}, wk={};
+    Object.keys(games).forEach(gid=>{ const g=games[gid], a=pk[gid+'|'+meId], b=pk[gid+'|'+id];
+      const k=wkKey(g); if(g.type===2){ const w=wk[k]||(wk[k]={me:0,them:0,a:0,b:0}); if(a&&(a.res==='W'||a.res==='L')){ w.a=1; if(a.res==='W') w.me++; } if(b&&(b.res==='W'||b.res==='L')){ w.b=1; if(b.res==='W') w.them++; } }
+      if(!a||!b||!/^[WL]$/.test(a.res)||!/^[WL]$/.test(b.res)) return;
+      if(a.pick==='MISSED'&&b.pick==='MISSED') return;
+      const same=a.pick===b.pick;
+      if(g.type===2){ reg.total++; if(same) reg.same++; else { if(a.res==='W') reg.me++; if(b.res==='W') reg.them++; } }
+      else if(g.type===3&&!same){ po.diff++; if(a.res==='W') po.me++; if(b.res==='W') po.them++; }
+    });
+    // Weeks won: finished regular-season weeks (every game final) where you both made a graded pick
+    const ww={me:0,them:0,tie:0};
+    Object.keys(wk).forEach(k=>{ const w=wk[k]; if(!w.a||!w.b) return;
+      const fin=(h.games||[]).filter(g=>wkKey(g)===k&&g.status==='final').length;
+      if(!(h.weekGames||{})[k]||fin<h.weekGames[k]) return;
+      if(w.me>w.them) ww.me++; else if(w.them>w.me) ww.them++; else ww.tie++; });
+    const nm=esc(name);
+    if(!reg.total&&!po.diff&&!(ww.me+ww.them+ww.tie)) return `<h3>Head to head · ${esc(cs)} season</h3><p style="color:var(--muted);font-size:14px">No finished games you've both picked yet.</p>`;
+    return `<h3>Head to head · ${esc(cs)} season</h3><p style="font-size:14px;line-height:1.7">
+      <b>Weeks won:</b> You ${ww.me} · ${nm} ${ww.them}${ww.tie?' · '+ww.tie+' tied':''}<br>
+      <b>When you picked differently:</b> You ${reg.me} · ${nm} ${reg.them}<br>
+      <b>Picked the same:</b> ${reg.same} of ${reg.total} games${po.diff?`<br>
+      <b>Playoffs, when you picked differently:</b> You ${po.me} · ${nm} ${po.them}`:''}</p>`;
+  }
   function openProfile(id,edit){
     if(!state) return;
     const p=(state.players||[]).find(x=>x.id===id); if(!p) return;
@@ -2728,12 +2764,13 @@
       <div class="pchips">${groups.length?groups.map(g=>`<span>${esc(g)}</span>`).join(''):'<span>No group</span>'}</div>
       <h3>Record</h3>
       <div class="pstats"><div><b>${esc(b.week)}</b><small>${esc(wk.split(' · ')[0])}</small></div><div><b>${esc(b.season)}</b><small>${/\|3\|/.test(state.selected||'')?'Playoffs':'Season'}</small></div><div><b>${gr.rank?'#'+gr.rank:'—'}</b><small>${gr.label}</small></div></div>
+      ${me?'':h2hHtml(id,p.name)}
       ${badges.length?`<h3>Right now</h3><p>${badges.map(esc).join('<br>')}</p>`:''}
       ${state.me.isAdmin&&!me?(()=>{ const openN=(state.games||[]).filter(g=>!(g.locked||Date.now()>=new Date(g.kickoff).getTime())&&!(g.all||{})[id]).length;
         return `<h3>Nudge</h3><button class="nbtn" data-nudge="${esc(id)}" style="width:100%">🔔 Remind ${esc(p.name)} to pick${openN?' ('+openN+' open)':''}</button><p style="color:var(--muted);font-size:13px;margin-top:6px">Sends them a notification right now with how many picks they still need this week. Only you can do this.</p>`; })():''}
       ${state.me.isAdmin&&id!==state.adminId&&!me?`<h3>Edit groups (only you can)</h3><div class="namerow"><input id="pTags" value="${esc(groups.join(', '))}" placeholder="e.g. Greco's, Friends" maxlength="80"><button class="nbtn" id="pTagSave" data-id="${esc(id)}">Save</button></div><p style="color:var(--muted);font-size:13px;margin-top:6px">Separate with commas.${(state.groups||[]).length?' In use: '+state.groups.map(esc).join(', '):''}</p>`:''}
       ${me?`<p style="color:var(--muted);font-size:14px">${state.me.isAdmin?'You\'re in every group. ':''}${state.me.isAdmin?'':'Groups are set by '+esc(state.adminName||'Paul')+'.'}</p>`:''}`);
-    profGr=gr; document.getElementById('profile').classList.add('on');
+    profGr=gr; profId=id; document.getElementById('profile').classList.add('on');
     if(me&&edit) setTimeout(()=>{ const i=document.getElementById('pName'); if(i) i.focus(); },250);
   }
   document.getElementById('main').addEventListener('click',e=>{ const t=e.target.closest('[data-prof]'); if(t) openProfile(t.dataset.prof); });
