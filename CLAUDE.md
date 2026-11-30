@@ -1,0 +1,48 @@
+# Greco Picks — Project Rules
+
+## About me
+- I'm Paul. I have zero coding experience — I build this by describing what I want.
+- Explain things in plain English. No jargon without a one-line explanation.
+- Before making changes, tell me your plan and wait for my OK (dry run first).
+- Keep changes small: one feature or fix at a time.
+
+## What this app is
+- Weekly NFL pick'em: pick the straight-up winner of each game. No spreads, no betting.
+- Installable app hosted on GitHub Pages (repo: pauljgreco/GrecoPicks).
+- Named "Greco Picks" everywhere — app name, titles, notifications, wording.
+- Push notifications go through OneSignal. Don't send too many notifications.
+
+## Game rules (do not change without asking me)
+- Picks stay changeable until kickoff, then lock.
+- A player can't see someone else's pick for a game until both have picked.
+- "Tie" is a pickable option (minor/secondary in the UI). A tied game counts as a
+  loss for everyone who didn't pick Tie.
+- Blank picks stay uncounted until filled. I can mark a blank as "missed" = loss.
+- Only I (Paul) can override or enter late picks.
+- Records are each person's own weekly and season record — not head-to-head.
+- Leaderboard for everyone.
+
+## Players and groups
+- Players are tagged into groups. One group is "Greco" (never "Greco's").
+- "Friends" group is currently Paul and Cash.
+- Avatars can be any picture (logos, bands, etc.), not just face photos.
+- Last season's regular-season champ keeps a gold outline on their picture through
+  the next season. The playoff champ does not carry over that way.
+
+## Seasons
+- Only the current week's schedule is loaded (or auto-updates).
+- Must carry over every season with no manual rebuild.
+- NEVER lose pick history. Every pick and stat is kept season to season.
+- Playoffs are tracked separately from the regular season: no weekly crowns,
+  poops, or 100s in the playoffs. The Super Bowl gets extra props.
+
+## Working rules
+- App version and script version numbers must ALWAYS match. Bump both together.
+- I approve all user-facing wording before it goes live. Show me the exact text.
+- Commit with a clear one-line message describing what changed and why.
+- If a decision gets made during a session that future sessions need to know,
+  add it to this file before we finish.
+
+## Project structure
+<!-- First Claude Code session: read the code and fill this section in
+     (main files, what each does, where the backend lives, how deploys happen). -->
