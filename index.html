@@ -1158,7 +1158,7 @@
   function setSlotPrefs(o){ try{ localStorage.setItem(slotKey(),JSON.stringify(o)); }catch(e){} }
   function slotOpen(sl){
     const p=slotPrefs(); if(sl.id in p) return !!p[sl.id];
-    return !sl.games.every(g=>g.status==='final');   // default: open until every game in the slot is final (then it folds to one line)
+    return sbSel() || !sl.games.every(g=>g.status==='final');   // default: open until every game in the slot is final (then it folds to one line); Super Bowl stays open for the props
   }
   const cnts=c=>[c.locked?`🔒 ${c.locked}`:'',c.picked?`✏️ ${c.picked}`:'',c.open?`⬜ ${c.open}`:''].filter(Boolean).join(' · ');
   function slotsView(s){
