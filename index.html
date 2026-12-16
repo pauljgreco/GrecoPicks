@@ -73,6 +73,7 @@
   .side.on.up{border-color:var(--win);background:color-mix(in srgb,var(--win) 12%,var(--card))}
   .side.on.down{border-color:var(--loss);background:color-mix(in srgb,var(--loss) 10%,var(--card))}
   .side.lost{opacity:.5}
+  .side.off::after{content:"";position:absolute;inset:-1.5px;border-radius:14px;background:color-mix(in srgb,var(--muted) 38%,transparent);pointer-events:none}
   .side:disabled{cursor:default}
   .side .lkb{position:absolute;top:-8px;left:-4px;font-style:normal;font-size:12px;background:var(--card);border-radius:99px;padding:0 2px;line-height:1.2}
   .side.r .lkb{left:auto;right:-4px}
@@ -2308,9 +2309,9 @@
     const sc=t=>Number(t.score||0);
     const side=(t,right)=>{
       const on=my===t.abbr;
-      let cls='side'+(right?' r':'')+(on?' on':'');
+      let cls='side'+(right?' r':'')+(on?' on':(my?' off':''));   // once you've picked, the other box gets a gray layer over it
       if(on&&(fin||live)){ const o=t===g.away?g.home:g.away; const r=fin?(g.mine.result||''):(sc(t)>sc(o)?'W':sc(t)<sc(o)?'L':''); if(r==='W') cls+=' up'; else if(r==='L') cls+=' down'; }
-      if(fin&&!on&&g.winner&&g.winner!==t.abbr&&g.winner!=='TIE') cls+=' lost';
+      if(fin&&!on&&!my&&g.winner&&g.winner!==t.abbr&&g.winner!=='TIE') cls+=' lost';
       const badge=on&&mineLocked&&!show?'<i class="lkb">🔒</i>':'';
       const logo=t.logo?`<img src="${esc(t.logo)}" alt="" loading="lazy">`:'';
       const txt=show?'':`<span class="tn"><b>${esc(t.name)}</b><small>${esc(t.record||'')}</small></span>`;
