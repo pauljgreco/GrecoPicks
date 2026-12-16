@@ -14,7 +14,8 @@
 
 ## Game rules (do not change without asking me)
 - Picks stay changeable until kickoff, then lock.
-- A player can't see someone else's pick for a game until both have picked.
+- A player can't see someone else's pick for a game until BOTH have locked that pick
+  (or the game kicks off). An unlocked pick is a draft and stays private.
 - "Tie" is a pickable option (minor/secondary in the UI). A tied game counts as a
   loss for everyone who didn't pick Tie.
 - Blank picks stay uncounted until filled. I can mark a blank as "missed" = loss.

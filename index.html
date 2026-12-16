@@ -970,7 +970,7 @@
 
 <script>
   // ---------- Who is this? (key comes from the personal link, then is remembered) ----------
-  const APP_VERSION = '2.34.0';
+  const APP_VERSION = '2.35.0';
   const params = new URLSearchParams(location.search);
   const urlKey = (params.get('k') || '').toLowerCase();
   let KEY = '';
@@ -2318,7 +2318,7 @@
       if(on&&(fin||live)){ const o=t===g.away?g.home:g.away; const r=fin?(g.mine.result||''):(sc(t)>sc(o)?'W':sc(t)<sc(o)?'L':''); if(r==='W') cls+=' up'; else if(r==='L') cls+=' down'; }
       if(fin&&!on&&!my&&g.winner&&g.winner!==t.abbr&&g.winner!=='TIE') cls+=' lost';
       const badge=on&&mineLocked&&!show?'<i class="lkb">🔒</i>':'';
-      const logo=t.logo?`<img src="${esc(t.logo)}" alt="" loading="lazy">`:'';
+      const logo=t.logo?`<img src="${esc(t.logo)}" alt="" decoding="async">`:'';
       const txt=show?'':`<span class="tn"><b>${esc(t.name)}</b><small>${esc(t.record||'')}</small></span>`;
       const score=show?`<span class="ts">${esc(t.score)}</span>`:'';
       const inner=right?(score+txt+logo):(logo+txt+score);

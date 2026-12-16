@@ -24,7 +24,7 @@
  * Put the app's address in AppURL on the Settings tab and showLinks will use it.
  */
 
-const SCRIPT_VERSION = '2.34.0';   // shown in the app (⚙). Use the same number in the deployment description.
+const SCRIPT_VERSION = '2.35.0';   // shown in the app (⚙). Use the same number in the deployment description.
 const TZ = 'America/New_York';
 const TABS = { SETTINGS: 'Settings', PLAYERS: 'Players', GAMES: 'Games', PICKS: 'Picks', RECORDS: 'Records', PREVIEW: 'Preview',
   TIEBREAK: 'Tiebreakers', GAMES_ARCH: 'Games Archive', PICKS_ARCH: 'Picks Archive' };
@@ -495,8 +495,10 @@ function gameView_(g, me, picks, now, roster) {
   const locked = now >= g.kickoff.getTime();
   const others = roster.filter(p => p.id !== me.id).map(p => ({ p: p, pk: picks.map[g.id + '|' + p.id] }));
   const othersPicked = others.filter(x => x.pk).length;
-  // Other people's picks show once you've LOCKED yours for this game, or once it kicks off.
+  // Someone else's pick shows only once you've LOCKED yours for this game AND they've locked theirs, or once it kicks off.
+  // (An unlocked pick is still a draft they might change, so it stays private until they lock or the game starts.)
   const reveal = (mine && mine.locked) || locked;
+  const shows = pk => !!pk && (locked || (reveal && !!pk.locked));
   const out = {
     id: g.id,
     kickoff: g.kickoff.toISOString(),
@@ -511,14 +513,14 @@ function gameView_(g, me, picks, now, roster) {
     mine: mine ? { pick: mine.pick, result: mine.result, override: mine.override, locked: !!mine.locked || locked } : null,
     othersPicked: othersPicked,
     othersTotal: others.length,
-    others: reveal ? others.filter(x => x.pk).map(x => ({ name: x.p.name, pick: x.pk.pick, result: x.pk.result, override: x.pk.override })) : [],
+    others: reveal ? others.filter(x => shows(x.pk)).map(x => ({ name: x.p.name, pick: x.pk.pick, result: x.pk.result, override: x.pk.override })) : [],
   };
   out.all = {};
   roster.forEach(p => {
     const pk = picks.map[g.id + '|' + p.id];
     if (!pk) return;
     // before you lock: only whether they've locked (l) or are still picking, never the team
-    out.all[p.id] = (reveal || p.id === me.id) ? { p: pk.pick, r: pk.result, o: pk.override, l: pk.locked ? 1 : 0 } : { h: 1, l: pk.locked ? 1 : 0 };
+    out.all[p.id] = (p.id === me.id || shows(pk)) ? { p: pk.pick, r: pk.result, o: pk.override, l: pk.locked ? 1 : 0 } : { h: 1, l: pk.locked ? 1 : 0 };
   });
   if (me.isAdmin && locked) {
     out.admin = roster.map(p => ({ id: p.id, name: p.name, pick: (picks.map[g.id + '|' + p.id] || {}).pick || '' }));
