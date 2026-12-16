@@ -28,7 +28,7 @@ const SCRIPT_VERSION = '2.30.0';   // shown in the app (⚙). Use the same numbe
 const TZ = 'America/New_York';
 const TABS = { SETTINGS: 'Settings', PLAYERS: 'Players', GAMES: 'Games', PICKS: 'Picks', RECORDS: 'Records', PREVIEW: 'Preview',
   TIEBREAK: 'Tiebreakers', GAMES_ARCH: 'Games Archive', PICKS_ARCH: 'Picks Archive' };
-const PLAYER_HEADERS = ['ID', 'Name', 'Key', 'Link', 'Active', 'Remind', 'NewWeek', 'Results', 'Evening', 'Groups', 'Hidden', 'Upsets', 'LastSeen', 'AppVersion', 'Device', 'Notifications', 'NotifIssue', 'Avatar', 'Team'];
+const PLAYER_HEADERS = ['ID', 'Name', 'Key', 'Link', 'Active', 'Remind', 'NewWeek', 'Results', 'Evening', 'Groups', 'Hidden', 'Upsets', 'LastSeen', 'AppVersion', 'Device', 'Notifications', 'NotifIssue', 'Avatar', 'Team', 'Pending'];
 const EVENING_HOUR = 20;   // night-before reminder, 8 PM Eastern
 const ONESIGNAL_APP_ID = 'e0fe6864-f2ca-4b41-8c87-00586a7634e4';
 const REMIND_HOURS = 2;
@@ -292,6 +292,7 @@ function api_(p) {
     else if (p.api === 'join') data = join_(p.code, p.name, p.team);
     else if (p.api === 'joinme') data = joinExisting_(p.k, p.code);
     else if (p.api === 'request') data = requestAdd_(p.k, p.name, p.note);
+    else if (p.api === 'resolvejoin') data = resolveJoin_(p.k, p.pl, p.do);
     else if (p.api === 'resolve') data = resolveRequest_(p.k, p.id, p.action, p.name, p.groups);
     else throw new Error('Unknown request.');
     out = { ok: true, data: data };
@@ -412,7 +413,7 @@ function setAvatar_(key, playerId, value) {
 
 function getState(key, wk) {
   const me = playerForKey_(key);
-  if (!me) throw new Error('This link is no longer valid.');
+  if (!me) { const w = pendingForKey_(key); if (w) return { waiting: w }; throw new Error('This link is no longer valid.'); }
   const roster = players_().filter(p => p.active && canSee_(me, p));
 
   const games = readGames_();
@@ -440,7 +441,7 @@ function getState(key, wk) {
   const groups = myGroups_(me);
   return {
     me: { id: me.id, name: me.name, isAdmin: me.isAdmin, pushId: 'gp_' + me.id, prefs: prefsFor_(me.id),
-      groups: groupsOf_(meP), defaultGroup: me.isAdmin ? '' : (meP.groups[0] || ''), hidden: meP.hidden, pushIssue: meP.notifIssue || '' },
+      groups: groupsOf_(meP), defaultGroup: me.isAdmin ? '' : (meP.groups[0] || ''), hidden: me.isAdmin ? meP.hidden : [], pushIssue: meP.notifIssue || '' },
     groups: groups,
     groupAvs: (() => { const all = groupAvs_(), o = {}; groups.forEach(g => { if (all[g]) o[g] = all[g]; }); return o; })(),
     adminId: adminId_(),
@@ -616,7 +617,7 @@ function history_(key, season) {
     seasons: seasons,
     players: players_().filter(p => seeIds[p.id]).map(p => ({ id: p.id, name: p.name, team: p.team, active: p.active, groups: visibleGroupsOf_(me, p) })),
     groups: myGroups_(me),
-    hidden: (players_().find(p => p.id === me.id) || { hidden: [] }).hidden,
+    hidden: me.isAdmin ? (players_().find(p => p.id === me.id) || { hidden: [] }).hidden : [],
     games: gs.map(g => ({
       id: g.id, season: g.season, type: g.seasonType, week: g.week, kickoff: g.kickoff.toISOString(),
       away: g.awayAbbr, home: g.homeAbbr, awayName: g.away, homeName: g.home,
@@ -844,6 +845,7 @@ function players_() {
       notifIssue: r[16] instanceof Date ? r[16].toISOString() : (r[16] ? String(r[16]) : ''),
       avatar: String(r[17] || ''),
       team: String(r[18] || '').trim(),
+      pending: String(r[19] || '').trim(),   // JOIN|group|inviterId|when (new, waiting for approval) or GROUP|group|inviterId|when (joining another group)
     }));
   return PLAYERS_;
 }
@@ -1330,7 +1332,8 @@ function people_(key) {
     base: base,
     groups: groupNames_(),
     adminId: adminId_(),
-    people: players_().map(p => ({ id: p.id, name: p.name, team: p.team, active: p.active, groups: p.groups, link: base && p.key ? base + '?k=' + p.key : '',
+    joins: pendingJoins_(),
+    people: players_().filter(p => !/^JOIN\|/.test(p.pending)).map(p => ({ id: p.id, name: p.name, team: p.team, active: p.active, groups: p.groups, link: base && p.key ? base + '?k=' + p.key : '',
       lastSeen: p.lastSeen, appVersion: p.appVersion, device: p.device, notifs: p.notifs, notifIssue: p.notifIssue, av: avStamp_(p.avatar) })),
     current: SCRIPT_VERSION,
     requests: pendingRequests_(),
@@ -1347,7 +1350,49 @@ function addPerson_(key, name) {
 }
 
 /** Adds a row on the Players tab with a fresh link. Returns the new player ID. */
-function createPerson_(name, groups) {
+function setPendingCell_(id, v) {
+  const sh = playersSheet_(), vals = sh.getDataRange().getValues();
+  for (let i = 1; i < vals.length; i++) if (String(vals[i][0]).trim().toUpperCase() === id) { sh.getRange(i + 1, 20).setValue(v); break; }
+  PLAYERS_ = null;
+}
+/** Someone who joined by invite and is waiting for the admin's OK. */
+function pendingForKey_(key) {
+  if (!key || !/^[a-f0-9]{32}$/.test(key)) return null;
+  const p = players_().find(x => x.key === key && !x.active && /^JOIN\|/.test(x.pending));
+  return p ? { id: p.id, name: p.name, group: p.pending.split('|')[1], admin: adminName_() } : null;
+}
+/** Admin: everyone waiting to join (new people, and players joining another group). */
+function pendingJoins_() {
+  const all = players_();
+  return all.filter(p => /^(JOIN|GROUP)\|/.test(p.pending)).map(p => {
+    const a = p.pending.split('|'), by = a[2] ? all.find(x => x.id === a[2]) : null;
+    return { id: p.id, name: p.name, team: p.team, kind: a[0] === 'JOIN' ? 'new' : 'group', group: a[1], by: by ? by.name : '', at: a[3] || '', groups: p.groups };
+  });
+}
+/** Admin: approve or decline someone waiting to join. */
+function resolveJoin_(key, playerId, action) {
+  requireAdmin_(key);
+  const id = String(playerId || '').toUpperCase(), p = players_().find(x => x.id === id);
+  if (!p || !/^(JOIN|GROUP)\|/.test(p.pending)) throw new Error('That was already handled.');
+  const a = p.pending.split('|'), kind = a[0], group = a[1], inviter = a[2];
+  const sh = playersSheet_(), vals = sh.getDataRange().getValues();
+  let row = 0; for (let i = 1; i < vals.length; i++) if (String(vals[i][0]).trim().toUpperCase() === id) { row = i + 1; break; }
+  if (!row) throw new Error('Couldn\'t find that person.');
+  if (action === 'approve') {
+    if (kind === 'JOIN') sh.getRange(row, 5).setValue(true);
+    else sh.getRange(row, 10).setValue(p.groups.concat([group]).join(', '));
+    sh.getRange(row, 20).setValue('');
+    PLAYERS_ = null;
+    try { if (kind === 'GROUP') sendPush_([id], 'You\'re in ' + group + '! 🎉', adminName_() + ' added you to the ' + group + ' group.'); } catch (e) { }
+    try { if (inviter && inviter !== adminId_()) sendPush_([inviter], p.name + ' is in! 🎉', adminName_() + ' approved them for ' + group + '.'); } catch (e) { }
+  } else if (action === 'decline') {
+    if (kind === 'JOIN') sh.deleteRow(row);   // never played: remove the account entirely
+    else sh.getRange(row, 20).setValue('');
+    PLAYERS_ = null;
+  } else throw new Error('Unknown action.');
+  return people_(key);
+}
+function createPerson_(name, groups, pending) {
   if (!appBase_()) throw new Error('Put the app address in AppURL on the Settings tab first.');
   const lock = LockService.getScriptLock();
   lock.waitLock(20000);
@@ -1358,7 +1403,8 @@ function createPerson_(name, groups) {
     maxId = Math.max(maxId, Number(PropertiesService.getScriptProperties().getProperty('MAX_ID') || 0));   // never reuse a deleted person's ID
     const id = 'P' + (maxId + 1), k = newKey_();
     sh.getRange('C:D').setNumberFormat('@');
-    const row = [id, name, k, appBase_() + '?k=' + k, true, '', '', '', '', (groups || []).join(', ')];
+    const row = [id, name, k, appBase_() + '?k=' + k, !pending, '', '', '', '', (groups || []).join(', ')];
+    if (pending) { while (row.length < 19) row.push(''); row.push(pending); }
     sh.appendRow(row);
     PLAYERS_ = null;
     return id;
@@ -1369,7 +1415,7 @@ function createPerson_(name, groups) {
 
 // ---------- Invite links (admin shares one link per group; people join themselves) ----------
 // Invites tab: Code, Group, Created, Expires, Active, Uses. One active link per group; each lasts 7 days.
-const INV_HEADERS = ['Code', 'Group', 'Created', 'Expires', 'Active', 'Uses'];
+const INV_HEADERS = ['Code', 'Group', 'Created', 'Expires', 'Active', 'Uses', 'By'];
 const INVITE_DAYS = 7, INVITE_MAX_USES = 60;
 function invSheet_() { const sh = ensureSheet_('Invites', INV_HEADERS); sh.getRange('A:B').setNumberFormat('@'); return sh; }
 
@@ -1377,14 +1423,31 @@ function invRows_() {
   const sh = invSheet_(), vals = sh.getDataRange().getValues(), now = Date.now();
   return vals.slice(1).map((r, i) => ({ row: i + 2, code: String(r[0]).toUpperCase(), group: String(r[1]),
     expires: r[3] instanceof Date ? r[3] : new Date(r[3]), active: r[4] === true || String(r[4]).toUpperCase() === 'TRUE',
-    uses: Number(r[5]) || 0 })).map(x => Object.assign(x, { live: x.active && x.expires.getTime() > now && x.uses < INVITE_MAX_USES }));
+    uses: Number(r[5]) || 0, by: String(r[6] || '').toUpperCase() })).map(x => Object.assign(x, { live: x.active && x.expires.getTime() > now && x.uses < INVITE_MAX_USES }));
 }
 
-function inviteOut_(x) { return { code: x.code, group: x.group, link: appBase_() + '?join=' + x.code, expires: x.expires.toISOString(), uses: x.uses }; }
+function inviteOut_(x) { const b = x.by ? players_().find(p => p.id === x.by) : null; return { code: x.code, group: x.group, link: appBase_() + '?join=' + x.code, expires: x.expires.toISOString(), uses: x.uses, by: b ? b.name : '' }; }
+
+/** A player's invite link for one of their own groups (reused while it's still good). Joining with it still waits for the admin's OK. */
+function playerInvite_(me, group) {
+  if (!appBase_()) throw new Error('Invites aren\'t set up yet.');
+  const mine = myGroups_(me);
+  group = String(group || '').trim() || (mine.length === 1 ? mine[0] : '');
+  const g = mine.find(x => x.toLowerCase() === group.toLowerCase());
+  if (!g) throw new Error(mine.length ? 'Pick one of your groups.' : 'You\'re not in a group yet, so you can\'t invite anyone. Ask ' + adminName_() + '.');
+  const have = invRows_().find(x => x.live && x.by === me.id && x.group.toLowerCase() === g.toLowerCase() && x.expires.getTime() - Date.now() > 2 * 864e5);
+  if (have) return inviteOut_(have);
+  const abc = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+  let c = ''; for (let i = 0; i < 6; i++) c += abc[Math.floor(Math.random() * abc.length)];
+  invSheet_().appendRow([c, g, new Date(), new Date(Date.now() + INVITE_DAYS * 864e5), true, 0, me.id]);
+  return inviteOut_(invRows_().find(x => x.code === c));
+}
 
 /** Admin: action 'create' (new 7-day link for a group, replacing its old one) or 'off' (turn a link off). */
 function invite_(key, action, group, code) {
-  requireAdmin_(key);
+  const me = playerForKey_(key);
+  if (!me) throw new Error('This link is no longer valid.');
+  if (!me.isAdmin) return playerInvite_(me, group);
   if (!appBase_()) throw new Error('Put the app address in AppURL on the Settings tab first.');
   const sh = invSheet_();
   if (action === 'off') {
@@ -1394,7 +1457,7 @@ function invite_(key, action, group, code) {
   group = String(group || '').replace(/\s+/g, ' ').trim();
   if (!group) throw new Error('Pick a group for the link.');
   if (group.length > 30 || /[<>,]/.test(group)) throw new Error('Group names: 30 characters max, no commas.');
-  invRows_().filter(x => x.active && x.group.toLowerCase() === group.toLowerCase()).forEach(x => sh.getRange(x.row, 5).setValue(false));
+  invRows_().filter(x => x.active && !x.by && x.group.toLowerCase() === group.toLowerCase()).forEach(x => sh.getRange(x.row, 5).setValue(false));   // replaces your old link, not players' links
   const abc = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
   let c = ''; for (let i = 0; i < 6; i++) c += abc[Math.floor(Math.random() * abc.length)];
   sh.appendRow([c, group, new Date(), new Date(Date.now() + INVITE_DAYS * 864e5), true, 0]);
@@ -1425,12 +1488,13 @@ function join_(code, name, team) {
   team = cleanTeam_(team);
   if (nameTaken_(name, '')) throw new Error('Someone already goes by "' + name + '". Try adding a last initial.');
   cache.put(ck, String(n + 1), 600);
-  const id = createPerson_(name, [x.group]);
+  // they get an account right away, but it stays switched off until the admin approves it
+  const id = createPerson_(name, [x.group], 'JOIN|' + x.group + '|' + (x.by || '') + '|' + new Date().toISOString());
   if (team) setTeamCell_(id, team);
   invSheet_().getRange(x.row, 6).setValue(x.uses + 1);
-  const me = players_().find(p => p.id === id);
-  try { sendPush_([adminId_()], '🎉 ' + name + ' joined', 'They joined the ' + x.group + ' group with your invite link.', ''); } catch (err) { /* never block a join */ }
-  return { k: me.key, name: name, group: x.group };
+  const me = players_().find(p => p.id === id), by = x.by ? players_().find(p => p.id === x.by) : null;
+  try { sendPush_([adminId_()], '🙋 ' + name + ' wants to join ' + x.group, (by ? 'Invited by ' + by.name + '. ' : '') + 'Approve or decline in Admin → People.', ''); } catch (err) { /* never block a join */ }
+  return { k: me.key, name: name, group: x.group, pending: true };
 }
 
 // ---------- Requests to add someone (anyone asks, only the admin approves) ----------
@@ -1465,7 +1529,7 @@ function requestAdd_(key, name, note) {
   try {
     const admin = adminId_();
     if (admin !== me.id && String(settings_().OneSignalKey || '').trim()) {
-      sendPush_([admin], 'New player request', me.name + ' wants to add ' + name + (note ? ': ' + note : '.') + ' Approve it in Settings → Manage people.');
+      sendPush_([admin], 'New player request', me.name + ' wants to add ' + name + (note ? ': ' + note : '.') + ' Approve it in Admin → People.');
     }
   } catch (e) { Logger.log('Request push failed: ' + e.message); }
   return { sent: true, name: name };
@@ -1547,16 +1611,11 @@ function joinExisting_(key, code) {
   if (me.isAdmin) return { already: true, group: x.group };
   const meP = players_().find(p => p.id === me.id);
   if (meP.groups.some(g => g.toLowerCase() === x.group.toLowerCase())) return { already: true, group: x.group };
-  const sh = playersSheet_(), vals = sh.getDataRange().getValues();
-  for (let i = 1; i < vals.length; i++) {
-    if (String(vals[i][0]).trim().toUpperCase() !== me.id) continue;
-    sh.getRange(i + 1, 10).setValue(meP.groups.concat([x.group]).join(', '));
-    break;
-  }
-  PLAYERS_ = null;
+  if (/^GROUP\|/.test(meP.pending) && meP.pending.split('|')[1].toLowerCase() === x.group.toLowerCase()) return { waiting: true, group: x.group };
+  setPendingCell_(me.id, 'GROUP|' + x.group + '|' + (x.by || '') + '|' + new Date().toISOString());
   invSheet_().getRange(x.row, 6).setValue(x.uses + 1);
-  try { sendPush_([adminId_()], '🎉 ' + meP.name + ' joined ' + x.group, 'They were already playing, so they were added to the ' + x.group + ' group (no new account).', ''); } catch (e) { }
-  return { added: true, group: x.group };
+  try { sendPush_([adminId_()], '🙋 ' + meP.name + ' wants to join ' + x.group, 'They already play, so it just adds the group. Approve or decline in Admin → People.', ''); } catch (e) { }
+  return { waiting: true, group: x.group };
 }
 
 function adminName_() { return (players_().find(p => p.id === adminId_()) || { name: 'Paul' }).name; }
@@ -1656,8 +1715,7 @@ function deletePerson_(key, playerId) {
 
 /** Anyone: hide or show someone on your own screens. */
 function setHidden_(key, playerId, hide) {
-  const me = playerForKey_(key);
-  if (!me) throw new Error('This link is no longer valid.');
+  const me = requireAdmin_(key);   // only the admin hides people now
   playerId = String(playerId || '').toUpperCase();
   if (playerId === me.id) throw new Error('You can\'t hide yourself.');
   const sh = playersSheet_();
