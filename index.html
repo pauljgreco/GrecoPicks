@@ -61,7 +61,7 @@
   .grow:first-child{border-top:0}
   .grow.saving{opacity:.7}
   .gline{display:flex;align-items:center;gap:4px}
-  .side{flex:1;min-width:0;display:flex;align-items:center;gap:10px;min-height:62px;padding:10px 10px;border-radius:14px;border:1.5px solid transparent;background:none;color:var(--ink);font:inherit;text-align:left;cursor:pointer;position:relative}
+  .side{flex:1;min-width:0;display:flex;align-items:center;gap:10px;min-height:62px;padding:10px 10px;border-radius:14px;border:1.5px solid var(--line);background:color-mix(in srgb,var(--bg) 70%,var(--card));color:var(--ink);font:inherit;text-align:left;cursor:pointer;position:relative}
   .side.r{justify-content:flex-end;text-align:right}
   .side img{width:40px;height:40px;padding:4px;box-sizing:border-box;object-fit:contain;flex:none;border-radius:50%;background:#fff;box-shadow:0 0 0 1px var(--line)}
   .side .tn{display:flex;flex-direction:column;min-width:0;line-height:1.15}
@@ -284,6 +284,25 @@
   .person .grp{display:flex;gap:6px;margin-top:6px}
   .person .grp input{flex:1;min-width:0;font:inherit;font-size:15px;padding:6px 8px;border-radius:9px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
   .tab .badge{display:inline-block;min-width:18px;padding:0 5px;margin-left:5px;border-radius:9px;background:#ef4444;color:#fff;font-size:12px;line-height:18px;vertical-align:1px}
+  .pod{background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden;margin-bottom:12px;box-shadow:0 4px 14px rgba(0,0,0,.06)}
+  .phd{display:flex;justify-content:space-between;padding:11px 14px 2px;font-size:12px;font-weight:800;color:var(--muted);letter-spacing:.06em;text-transform:uppercase}
+  .ptwo{display:flex;gap:10px;padding:8px 12px 12px}
+  .pcol{flex:1;min-width:0;border-radius:14px;padding:12px 8px 10px;text-align:center}
+  .pcol.win{background:linear-gradient(160deg,color-mix(in srgb,#ffd84d 26%,var(--card)),color-mix(in srgb,#f5b70a 34%,var(--card)))}
+  .pcol.lose{background:linear-gradient(160deg,color-mix(in srgb,#b8865b 16%,var(--card)),color-mix(in srgb,#8b5e34 26%,var(--card)))}
+  .pem{font-size:26px;line-height:1}
+  .plab{font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:3px 0 8px}
+  .pavs{display:flex;justify-content:center}
+  .pavs .av{width:52px;height:52px;font-size:22px;border:3px solid var(--card);margin:0 -6px;box-shadow:0 2px 6px rgba(0,0,0,.15)}
+  .pnm{font-weight:800;font-size:16px;margin-top:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .prc{font-size:13px;color:var(--muted);font-weight:600}
+  .pft{display:flex;align-items:center;justify-content:space-between;width:100%;border:0;border-top:1px solid var(--line);background:none;color:var(--ink);font:inherit;font-size:14px;padding:11px 14px;cursor:pointer}
+  .go{color:var(--accent);font-weight:800;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+  .newdot{width:8px;height:8px;border-radius:50%;background:#ef4444;display:inline-block}
+  .podslim{display:flex;align-items:center;gap:8px;width:100%;margin-bottom:10px;padding:10px 12px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:14px;text-align:left;cursor:pointer}
+  .podslim .ps1{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .podslim .av{margin:0 1px;vertical-align:-5px}
+  .podslim b{margin-left:3px}
   .crown{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:9px 12px;margin-bottom:10px;font-size:15px}
   .split{color:var(--muted);font-size:13px;margin-top:4px}
   .namerow{display:flex;gap:8px}
@@ -945,7 +964,7 @@
 
 <script>
   // ---------- Who is this? (key comes from the personal link, then is remembered) ----------
-  const APP_VERSION = '2.31.1';
+  const APP_VERSION = '2.32.0';
   const params = new URLSearchParams(location.search);
   const urlKey = (params.get('k') || '').toLowerCase();
   let KEY = '';
@@ -1264,13 +1283,26 @@
   function crownLine(){
     // playoffs: the champs instead of weekly crowns
     if(/\|3\|/.test(state.selected||'')) return champHtml('post')||champHtml('reg');
-    if(!betweenWeeks()) return '';
+    return podium();
+  }
+  // Last week's 👑 Winner / 💩 Bottom: a big card until the next week's first kickoff, then a slim line for the rest of that week
+  function podiumShown(){ const c=curCrown(); return !!(c&&state.selected===state.currentWeek&&!/\|3\|/.test(state.selected||'')); }
+  function podium(){
     const c=curCrown(); if(!c) return '';
-    const names=(ids,ns)=>ids.map((id,i)=>av(id,'sm',ns[i])+esc(id===state.me.id?'You':ns[i])).join(', ');
-    const gl=curGroup()?' ('+esc(gname(curGroup()))+')':'';
-    let h=`👑 ${esc(c.label)} winner${c.ids.length>1?'s':''}${gl}: <b>${names(c.ids,c.names)}</b> (${esc(c.rec)})`;
-    if(c.poop) h+=`<br>💩 Bottom of ${esc(c.label)}${gl}: <b>${names(c.poop.ids,c.poop.names)}</b> (${esc(c.poop.rec)})`;
-    return `<div class="crown">${h}</div>`;
+    const s=state, big=betweenWeeks();
+    if(!big&&!podiumShown()) return '';
+    const me=s.me.id;
+    const who=(ids,ns)=>{ const n=ids.map((id,i)=>id===me?'You':ns[i]); return n.length<=2?n.join(' & '):n.slice(0,2).join(', ')+' & '+(n.length-2)+' more'; };
+    const pics=(ids,ns,cls)=>ids.slice(0,3).map((id,i)=>av(id,cls,ns[i])).join('');
+    const m=String(c.rec||'').match(/^(\d+)-0$/), perfect=m&&+m[1]>=3;
+    const wk=esc(c.label).replace(/^Week /,'Wk ');
+    const fresh=!recapSeen(c.key);
+    if(!big) return `<button class="podslim" data-recap="${esc(c.key)}"><span class="ps1">${perfect?'💯':'👑'} ${pics(c.ids,c.names,'xs')}<b>${esc(who(c.ids,c.names))}</b> ${esc(c.rec)}${c.poop?` · 💩 ${pics(c.poop.ids,c.poop.names,'xs')}<b>${esc(who(c.poop.ids,c.poop.names))}</b> ${esc(c.poop.rec)}`:''}</span><span class="go">${wk} ›</span></button>`;
+    const L=s.last, mine=L&&L.key===c.key?L.rec:'';
+    const panel=(cls,emo,lab,ids,ns,rec)=>`<div class="pcol ${cls}"><div class="pem">${emo}</div><div class="plab">${lab}</div><div class="pavs">${pics(ids,ns,'md')}</div><div class="pnm">${esc(who(ids,ns))}</div><div class="prc">${esc(rec)}</div></div>`;
+    return `<div class="pod"><div class="phd"><span>${esc(c.label)}${curGroup()?' · '+esc(gname(curGroup())):''}</span><span>Final</span></div>
+      <div class="ptwo">${panel('win',perfect?'💯':'👑',perfect?'Perfect week':'Winner',c.ids,c.names,c.rec)}${c.poop?panel('lose','💩','Bottom',c.poop.ids,c.poop.names,c.poop.rec):''}</div>
+      <button class="pft" data-recap="${esc(c.key)}"><span>${mine?`You went <b>${esc(mine)}</b>`:'See how everyone did'}</span><span class="go">${fresh?'<i class="newdot"></i>':''}🗞️ Recap ›</span></button></div>`;
   }
 
   // ---------- Group tab: everyone's picks for the week ----------
@@ -1814,6 +1846,7 @@
     const L=state.last;
     if(selDone && !(L&&L.key===s.selected&&L.between)) return `<button class="recapbtn" data-recap="${esc(s.selected)}"><span>🗞️ ${esc(wkLabel.split(' · ')[0])} recap · ${esc(s.my.week)}</span><span>›</span></button>`;
     if(!L||!L.between) return '';
+    if(curCrown()&&!/\|3\|/.test(s.selected||'')) return '';   // shown inside the Winner / Bottom card instead
     let off=''; try{ off=localStorage.getItem('nflpicks_recapoff')||''; }catch(e){}
     if(off===L.key) return '';
     const fresh=!recapSeen(L.key);
