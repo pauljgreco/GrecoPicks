@@ -5,8 +5,8 @@
 // - Picks and scores always come live from the Google script (never cached here).
 // Push notifications: OneSignal's push code is loaded into this same worker (one worker, one scope).
 try { importScripts('https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.sw.js'); } catch (e) { /* offline: app still works */ }
-const CACHE = 'nfl-picks-v7';
-const FILES = ['./', './index.html', './config.js', './manifest.webmanifest', './icon.svg', './icon-192.png', './icon-512.png', './icon-180.png'];
+const CACHE = 'nfl-picks-v8';
+const FILES = ['./', './index.html', './config.js', './manifest.webmanifest', './icon.svg', './icon-192.png', './icon-512.png', './icon-180.png', './fonts/inter.woff2'];
 const SLOW_MS = 5000;   // after this long with no answer, show the saved copy (and keep loading the new one)
 
 self.addEventListener('install', e => {
