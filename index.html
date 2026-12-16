@@ -57,18 +57,18 @@
   .tiptip{display:flex;align-items:center;gap:10px;margin:4px 0 8px;padding:9px 12px;border-radius:12px;background:var(--sel);font-size:13.5px}
   .tiptip span{flex:1}.tiptip button{border:0;background:none;color:var(--muted);font-size:16px;cursor:pointer}
   .gbox{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden}
-  .grow{padding:6px 8px;border-top:1px solid var(--line)}
+  .grow{padding:7px 7px;border-top:1px solid var(--line)}
   .grow:first-child{border-top:0}
   .grow.saving{opacity:.7}
   .gline{display:flex;align-items:center;gap:4px}
-  .side{flex:1;min-width:0;display:flex;align-items:center;gap:9px;padding:7px 8px;border-radius:11px;border:1.5px solid transparent;background:none;color:var(--ink);font:inherit;text-align:left;cursor:pointer;position:relative}
+  .side{flex:1;min-width:0;display:flex;align-items:center;gap:10px;min-height:62px;padding:10px 10px;border-radius:14px;border:1.5px solid transparent;background:none;color:var(--ink);font:inherit;text-align:left;cursor:pointer;position:relative}
   .side.r{justify-content:flex-end;text-align:right}
-  .side img{width:32px;height:32px;object-fit:contain;flex:none}
+  .side img{width:40px;height:40px;padding:4px;box-sizing:border-box;object-fit:contain;flex:none;border-radius:50%;background:#fff;box-shadow:0 0 0 1px var(--line)}
   .side .tn{display:flex;flex-direction:column;min-width:0;line-height:1.15}
-  .side .tn b{font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .side .tn b{font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .side .tn small{font-size:12px;color:var(--muted)}
   .side .tn small:empty{display:none}
-  .side .ts{font-size:20px;font-weight:800;margin:0 2px;font-variant-numeric:tabular-nums}
+  .side .ts{flex:1;font-size:24px;font-weight:800;margin:0 2px;font-variant-numeric:tabular-nums}
   .side.on{background:var(--sel);border-color:var(--accent)}
   .side.on.up{border-color:var(--win);background:color-mix(in srgb,var(--win) 12%,var(--card))}
   .side.on.down{border-color:var(--loss);background:color-mix(in srgb,var(--loss) 10%,var(--card))}
@@ -945,7 +945,7 @@
 
 <script>
   // ---------- Who is this? (key comes from the personal link, then is remembered) ----------
-  const APP_VERSION = '2.31.0';
+  const APP_VERSION = '2.31.1';
   const params = new URLSearchParams(location.search);
   const urlKey = (params.get('k') || '').toLowerCase();
   let KEY = '';
@@ -2280,7 +2280,7 @@
       if(fin&&!on&&g.winner&&g.winner!==t.abbr&&g.winner!=='TIE') cls+=' lost';
       const badge=on&&mineLocked&&!show?'<i class="lkb">🔒</i>':'';
       const logo=t.logo?`<img src="${esc(t.logo)}" alt="" loading="lazy">`:'';
-      const txt=`<span class="tn"><b>${esc(show?t.abbr:t.name)}</b><small>${show?'':esc(t.record||'')}</small></span>`;
+      const txt=show?'':`<span class="tn"><b>${esc(t.name)}</b><small>${esc(t.record||'')}</small></span>`;
       const score=show?`<span class="ts">${esc(t.score)}</span>`:'';
       const inner=right?(score+txt+logo):(logo+txt+score);
       return `<button class="${cls}" ${open?`data-act="pick" data-g="${esc(g.id)}" data-p="${esc(t.abbr)}"`:'disabled'}>${badge}${inner}</button>`;
@@ -2291,12 +2291,11 @@
     // who picked what: only once your pick is locked or the game has started (picks stay hidden until then)
     let who='';
     const shown=shownPlayers().filter(p=>p.id!==s.me.id), all=g.all||{};
-    if(shown.length&&(mineLocked||locked)){
+    if(shown.length&&locked){   // before kickoff, see who picked what on the Group tab (keeps this screen calm)
       const by={}; let none=0;
       shown.forEach(p=>{ const x=all[p.id]; if(!x||x.h||!x.p){ none++; return; } (by[x.p]=by[x.p]||[]).push(p); });
       const parts=[g.away.abbr,g.home.abbr,'TIE','MISSED'].filter(k=>by[k]).map(k=>`<span class="wp"><em>${esc(k==='TIE'?'Tie':k==='MISSED'?'Missed':pickLabel(g,k))}</em>${by[k].map(p=>av(p.id,'xs',p.name)).join('')}</span>`);
-      if(none&&!locked) parts.push(`<span class="wp mutd">${none} still picking</span>`);
-      else if(none) parts.push(`<span class="wp mutd">${none} no pick</span>`);
+      if(none) parts.push(`<span class="wp mutd">${none} no pick</span>`);
       if(parts.length) who=`<div class="who">${parts.join('')}</div>`;
     }
     const noPick=locked&&!my?'<div class="who mutd">You didn\'t pick this one.</div>':'';
