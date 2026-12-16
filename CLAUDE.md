@@ -50,6 +50,8 @@
   but ONLY while a game is being played and someone has the app open.
 - Once a team is picked, the other team's whole box gets a gray see-through layer
   (both boxes for a Tie pick). Both boxes are always the same size.
+- Picked team box: 30% team-color tint with a 2.5px team-color outline (Paul chose this over a solid fill).
+  Midnight Green stays green in dark mode (not silver).
 - Type: Inter font (self-hosted in fonts/), one size scale (11/13/14/16/18/22px; big numbers
   untouched), three weights (400/700/800). Page background has a faint wash of the team color.
 - Readability: every piece of text must be easy to read (4.5:1 contrast) in light and dark.
