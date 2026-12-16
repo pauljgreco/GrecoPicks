@@ -44,6 +44,10 @@
   height, corners and text; outlined for second choices; red for can't-undo.
   Only buttons sitting in a row next to a box (or chips) stay compact.
 - Settings is a short list; each row opens its own page with "‹ Settings" back.
+- Picks screen: one row per game (tap a team; tap the "@" between teams for a tie).
+  Others' picks show as small pictures only after you lock or the game starts.
+  Finished time slots fold to one line. Live scores refresh about once a minute,
+  but ONLY while a game is being played and someone has the app open.
 
 ## Seasons
 - Only the current week's schedule is loaded (or auto-updates).
