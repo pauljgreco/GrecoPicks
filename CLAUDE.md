@@ -50,6 +50,11 @@
   but ONLY while a game is being played and someone has the app open.
 - Once a team is picked, the other team's whole box gets a gray see-through layer
   (both boxes for a Tie pick). Both boxes are always the same size.
+- Type: Inter font (self-hosted in fonts/), one size scale (11/13/14/16/18/22px; big numbers
+  untouched), three weights (400/700/800). Page background has a faint wash of the team color.
+- Readability: every piece of text must be easy to read (4.5:1 contrast) in light and dark.
+  Team colors are nudged automatically (readable() in index.html) when they'd be too light/dark.
+  Only check Default and the Eagles colors when testing — Paul doesn't want time spent on other teams.
 - Last week's 👑 Winner / 💩 Bottom: a big card at the top of Picks until the next
   week's first kickoff, then a slim one-line version for the rest of that week.
 
