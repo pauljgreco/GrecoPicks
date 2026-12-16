@@ -379,6 +379,31 @@
   .rcnote{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin-bottom:8px;font-size:15px;line-height:1.45}
   .rcnote b{display:block;font-size:13px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);margin-bottom:2px}
   .spbtn{display:flex;justify-content:space-between;align-items:center;width:100%;font:inherit;font-size:15px;padding:9px 12px;margin:8px 0 4px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+  #settings .sheet{padding-top:14px;min-height:72vh}   /* same height on every page, so it doesn't jump */
+  .sprof{display:flex;align-items:center;gap:12px;width:100%;padding:12px 14px;margin:2px 0 16px;border-radius:16px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;text-align:left;cursor:pointer}
+  .sprof .av{width:48px;height:48px;font-size:21px}
+  .spn{flex:1;min-width:0;display:flex;flex-direction:column}
+  .spn b{font-size:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .spn small{color:var(--muted);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .sedit{color:var(--accent);font-weight:700;font-size:14px}
+  .sgrp{margin:0 0 14px;border-radius:16px;border:1px solid var(--line);background:var(--card);overflow:hidden}
+  .sgh{font-size:12px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;padding:10px 14px 2px}
+  .srow{display:flex;align-items:center;gap:12px;width:100%;padding:13px 14px;border:0;border-top:1px solid var(--line);background:none;color:var(--ink);font:inherit;font-size:16px;text-align:left;cursor:pointer}
+  .sgh+.srow,.sgh+[hidden]+.srow{border-top:0}
+  .srow[hidden]{display:none}
+  .srow .si{width:24px;text-align:center;font-size:18px;flex:none}
+  .srow .st{flex:1;font-weight:600}
+  .srow .sv{color:var(--muted);font-size:14px;display:inline-flex;align-items:center;gap:6px;max-width:48%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .srow .chev{color:var(--muted)}
+  .srow:active{background:var(--sel)}
+  .ssw{display:inline-block;width:12px;height:12px;border-radius:50%;flex:none;border:1px solid rgba(127,127,127,.35)}
+  .sback{display:flex;align-items:center;gap:8px;margin:0 0 12px}
+  .sback button{border:0;background:none;color:var(--accent);font:inherit;font-size:16px;font-weight:700;padding:6px 6px 6px 0;cursor:pointer}
+  .sback h2{margin:0;font-size:20px;flex:1;text-align:right}
+  .tlogos{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+  .tlogo{display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 4px 8px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:11.5px;font-weight:600;cursor:pointer}
+  .tlogo img{width:34px;height:34px;object-fit:contain}
+  .tlogo.on{border-color:var(--accent);background:var(--sel)}
   .rowbtn{display:flex;justify-content:space-between;align-items:center;width:100%;font:inherit;font-size:16px;font-weight:600;padding:4px 0;border:0;background:none;color:var(--ink);cursor:pointer;text-align:left}
   .rowbtn small{color:var(--muted);font-weight:400;font-size:14px}
   .rowbtn .chev{color:var(--muted);font-size:20px}
@@ -600,19 +625,48 @@
 
 <div id="settings" role="dialog" aria-modal="true" aria-label="Settings">
   <div class="sheet">
-    <div class="sheet-top"><h2>Settings</h2><button class="x" id="setClose" aria-label="Close">✕</button></div>
-    <h3>Your profile</h3>
-    <div class="nbox" style="display:flex;align-items:center;gap:12px"><span id="setAv"></span><span style="flex:1;font-size:14px;color:var(--muted)">Name, team name and avatar</span><button class="sbtn" id="setProfile">👤 Edit</button></div>
-    <h3>Appearance</h3>
-    <div class="nbox"><div class="seg" id="themeSeg"><button data-theme-set="auto">Auto</button><button data-theme-set="light">Light</button><button data-theme-set="dark">Dark</button></div>
-      <p style="margin:8px 0 12px;font-size:13px">Auto follows your phone's setting.</p>
-      <label style="display:block;font-size:14px;color:var(--muted);margin-bottom:6px">Team colors</label>
-      <div id="teamThemes"></div></div>
-    <div id="installWrap" hidden><h3>Add to home screen</h3><div class="nbox" id="installBox"></div></div>
-    <h3>Notifications</h3>
-    <div class="nbox" id="nbox"><p>Checking…</p></div>
-    <div id="reqWrap" hidden>
-      <h3>Request a new player</h3>
+    <!-- main list -->
+    <div class="spg" data-pg="main">
+      <div class="sheet-top"><h2>Settings</h2><button class="x" id="setClose" aria-label="Close">✕</button></div>
+      <button class="sprof" id="setProfile"><span id="setAv"></span><span class="spn"><b id="setName"></b><small id="setTeam"></small></span><span class="sedit">Edit ›</span></button>
+      <div class="sgrp"><div class="sgh">Look</div>
+        <button class="srow" data-go="look"><span class="si">🌓</span><span class="st">Light / dark</span><span class="sv" id="svTheme"></span><span class="chev">›</span></button>
+        <button class="srow" data-go="colors"><span class="si">🎨</span><span class="st">Team colors</span><span class="sv" id="svTeam"></span><span class="chev">›</span></button>
+      </div>
+      <div class="sgrp"><div class="sgh">Alerts</div>
+        <button class="srow" data-go="notifs"><span class="si">🔔</span><span class="st">Notifications</span><span class="sv" id="svNotif"></span><span class="chev">›</span></button>
+        <button class="srow" data-go="install" id="installRow" hidden><span class="si">📲</span><span class="st">Add to home screen</span><span class="sv"></span><span class="chev">›</span></button>
+      </div>
+      <div class="sgrp"><div class="sgh">People</div>
+        <button class="srow" id="openHide"><span class="si">🙈</span><span class="st">Hide people</span><span class="sv" id="hideCount"></span><span class="chev">›</span></button>
+        <button class="srow" data-go="request" id="reqWrap"><span class="si">➕</span><span class="st">Request a new player</span><span class="sv"></span><span class="chev">›</span></button>
+      </div>
+      <div class="sgrp"><div class="sgh">Help</div>
+        <button class="srow" data-go="report"><span class="si">🐞</span><span class="st">Report a problem</span><span class="sv"></span><span class="chev">›</span></button>
+        <button class="srow" data-go="fix"><span class="si">🛠️</span><span class="st">Fix the app</span><span class="sv"></span><span class="chev">›</span></button>
+      </div>
+      <p id="ver" style="text-align:center;color:var(--muted);font-size:13px;margin:18px 0 4px"></p>
+    </div>
+    <!-- sub-pages -->
+    <div class="spg" data-pg="look" hidden>
+      <div class="sback"><button data-go="main">‹ Settings</button><h2>Light / dark</h2></div>
+      <div class="nbox"><div class="seg" id="themeSeg"><button data-theme-set="auto">Auto</button><button data-theme-set="light">Light</button><button data-theme-set="dark">Dark</button></div>
+        <p style="margin:8px 0 0;font-size:13px">Auto follows your phone's setting.</p></div>
+    </div>
+    <div class="spg" data-pg="colors" hidden>
+      <div class="sback"><button data-go="main">‹ Settings</button><h2>Team colors</h2></div>
+      <div id="teamThemes"></div>
+    </div>
+    <div class="spg" data-pg="notifs" hidden>
+      <div class="sback"><button data-go="main">‹ Settings</button><h2>Notifications</h2></div>
+      <div class="nbox" id="nbox"><p>Checking…</p></div>
+    </div>
+    <div class="spg" data-pg="install" hidden>
+      <div class="sback"><button data-go="main">‹ Settings</button><h2>Add to home screen</h2></div>
+      <div id="installWrap"><div class="nbox" id="installBox"></div></div>
+    </div>
+    <div class="spg" data-pg="request" hidden>
+      <div class="sback"><button data-go="main">‹ Settings</button><h2>Request a new player</h2></div>
       <div class="nbox">
         <p id="reqIntro">Know someone who wants to play? Send a request and <span class="adminName">Paul</span> will add them.</p>
         <input id="reqName" maxlength="20" autocomplete="off" placeholder="Their name" aria-label="Their name" style="width:100%;font:inherit;font-size:16px;padding:9px 10px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);margin-bottom:8px">
@@ -620,22 +674,23 @@
         <button class="nbtn" id="reqSend" style="margin-top:10px">Send request to <span class="adminName">Paul</span></button>
       </div>
     </div>
-    <h3>Hide people</h3>
-    <div class="nbox"><button class="rowbtn" id="openHide"><span>Hide people<br><small id="hideCount">Only affects your screens</small></span><span class="chev">›</span></button></div>
-    <h3>Report a problem</h3>
-    <div class="nbox rep">
-      <p>Something not working or look wrong? Tell us what happened. Your name and phone details are sent along automatically.</p>
+    <div class="spg" data-pg="report" hidden>
+      <div class="sback"><button data-go="main">‹ Settings</button><h2>Report a problem</h2></div>
+      <div class="nbox rep">
+        <p>Something not working or look wrong? Tell us what happened. Your name and phone details are sent along automatically.</p>
       <textarea id="repText" maxlength="2000" placeholder="e.g. My pick for the Bears game didn't save"></textarea>
       <button class="nbtn" id="repSend" style="margin-top:10px">Send report</button>
+      </div>
     </div>
-    <h3>Fix the app</h3>
-    <div class="nbox">
-      <p>Stuck on an old version? Tap <b>Get the latest version</b>. Still acting weird, or notifications won't turn on? <b>Reset</b> clears everything the app has saved on this phone and reloads it fresh. Your picks are safe, and you stay signed in.</p>
+    <div class="spg" data-pg="fix" hidden>
+      <div class="sback"><button data-go="main">‹ Settings</button><h2>Fix the app</h2></div>
+      <div class="nbox">
+        <p>Stuck on an old version? Tap <b>Get the latest version</b>. Still acting weird, or notifications won't turn on? <b>Reset</b> clears everything the app has saved on this phone and reloads it fresh. Your picks are safe, and you stay signed in.</p>
       <button class="nbtn" id="appUpdate">Get the latest version</button>
       <p style="margin:6px 0 12px;font-size:13px">Throws away the saved copy of the app and loads the newest one from the internet right now. You stay signed in and nothing else is cleared.</p>
       <button class="nbtn" id="appReset" style="background:none;color:var(--accent);border:1px solid var(--accent)">Reset the app on this phone</button>
+      </div>
     </div>
-    <p id="ver" style="text-align:center;color:var(--muted);font-size:13px;margin:18px 0 4px"></p>
   </div>
 </div>
 
@@ -833,7 +888,7 @@
 
 <script>
   // ---------- Who is this? (key comes from the personal link, then is remembered) ----------
-  const APP_VERSION = '2.29.4';
+  const APP_VERSION = '2.30.0';
   const params = new URLSearchParams(location.search);
   const urlKey = (params.get('k') || '').toLowerCase();
   let KEY = '';
@@ -2358,7 +2413,7 @@
   }
   function refreshPushUI(){
     const iw=document.getElementById('installWrap');
-    if(iw){ const showIt=isAndroid&&!standalone; iw.hidden=!showIt; if(showIt) document.getElementById('installBox').innerHTML='<p style="margin:0 0 8px">Open Greco Picks like a real app, full screen and one tap away:</p>'+installSteps(); }
+    if(iw){ const showIt=isAndroid&&!standalone; const ir=document.getElementById('installRow'); if(ir) ir.hidden=!showIt; if(showIt) document.getElementById('installBox').innerHTML='<p style="margin:0 0 8px">Open Greco Picks like a real app, full screen and one tap away:</p>'+installSteps(); }
     const box=document.getElementById('nbox'); if(!box) return;
     const st=pushStatus(), p=Object.assign({remind:true,newweek:true,results:true,evening:true,upsets:true},(state&&state.me&&state.me.prefs)||{});
     let top;
@@ -2383,8 +2438,9 @@
     const reset=(st==='on'||st==='off'||st==='error')?'<button class="nbtn" data-push="reset" style="margin-top:12px;background:none;color:var(--muted);border:1px dashed var(--line)">Reset notifications on this phone</button><p style="font-size:12px;color:var(--muted);margin:6px 0 0">Not getting them, or the button won\'t turn on? Reset clears this phone\'s sign-up and starts fresh.</p>':'';
     const log=showDiag?'<pre id="plog" style="font-size:11px;white-space:pre-wrap;color:var(--muted);margin:10px 0 0">'+esc(pushLog.join('\n'))+'</pre>':'';
     const diagTog='<label class="tog" style="margin-top:14px"><span>Show troubleshooting details<small>Only needed if Paul asks for a screenshot</small></span><input type="checkbox" id="diagTog"'+(showDiag?' checked':'')+'></label>';
-    if(st==='desktop'){ box.innerHTML=top; fillQrs(); return; }
+    if(st==='desktop'){ box.innerHTML=top; fillQrs(); setSum(); return; }
     box.innerHTML=top+(st==='on'?tog('remind','Pick reminders','2 hours before your first open game of the day (one per day)')+tog('newweek','New week','When the next week\'s games are up (skipped if you\'ve already picked)')+tog('results','Weekly results','Your record once the week is final')+tog('evening','Night-before reminder','8 PM the night before game day, only if you have open picks')+tog('upsets','Upset alerts','One roundup after each game day, when only one person in your group picked the winner')+testBtn+off:'')+reset+diagTog+diag+log;
+    setSum();
     if(view==='picks' && state) render();
   }
   // Step log so we can see exactly where turning on gets stuck (shown under Notifications, and sent with problem reports).
@@ -2649,7 +2705,10 @@
     const el=document.getElementById('teamThemes'); if(!el) return;
     let cur=''; try{ cur=localStorage.getItem('nflpicks_tteam')||''; }catch(e){}
     const sw=t=>`<button class="tsw${(t?t.id:'')===cur?' on':''}" data-team="${t?esc(t.id):''}"><i><b style="background:${t?t.bar:'#0b1f3a'}"></b><em style="background:${t?(t.al===t.bar?t.ad:t.al):'#0b5cff'}"></em></i><span class="tn">${t&&t.logo?`<img src="${esc(t.logo)}" alt="" loading="lazy">`:(t?`<em class="nl">${t.icon||'🏈'}</em>`:'<em class="nl">🏈</em>')}${esc(t?t.name:'Greco Picks')}${t&&t.approx?' *':''}</span></button>`;
-    el.innerHTML=`<div class="tgrid">${sw(null)}</div><div class="tset">🦅 Eagles</div><div class="tgrid">${THEMES.filter(t=>t.set==='Eagles').map(sw).join('')}</div><div class="tset">All teams</div><div class="tgrid">${[{id:'PHI',name:'Eagles'}].concat(THEMES.filter(t=>t.set==='NFL')).map(sw).join('')}</div><p style="font-size:12px;color:var(--muted);margin:4px 0 0">Colors are each team's published color codes. * No official code exists for these throwbacks, so they're matched as closely as possible.</p>`;
+    const lg=t=>`<button class="tlogo${t.id===cur?' on':''}" data-team="${esc(t.id)}" aria-label="${esc(t.name)}"><img src="${esc(t.logo)}" alt="" loading="lazy"><span>${esc(t.name)}</span></button>`;
+    const nfl=THEMES.filter(t=>t.set==='NFL').slice().sort((a,b)=>a.name.localeCompare(b.name));
+    el.innerHTML=`<div class="tset">Default</div><div class="tgrid">${sw(null)}</div><div class="tset">🦅 Eagles</div><div class="tgrid">${THEMES.filter(t=>t.set==='Eagles').map(sw).join('')}</div><div class="tset">Every other team</div><div class="tlogos">${nfl.map(lg).join('')}</div><p style="font-size:12px;color:var(--muted);margin:8px 0 0">Colors are each team's published color codes. * No official code exists for these throwbacks, so they're matched as closely as possible. Only changes your phone.</p>`;
+    setSum();
   }
   document.getElementById('teamThemes').addEventListener('click',e=>{ const b=e.target.closest('[data-team]'); if(!b) return; applyTeam(b.dataset.team); try{ if(navigator.vibrate) navigator.vibrate(8); }catch(x){} });
   try{ if(localStorage.getItem('nflpicks_tteam')==='eagles-1934') applyTeam('frankford'); }catch(e){}
@@ -2657,7 +2716,24 @@
   teamUI();
 
   // ---------- Appearance ----------
-  function themeUI(){ let t='auto'; try{ t=localStorage.getItem('nflpicks_theme')||'auto'; }catch(e){} document.querySelectorAll('[data-theme-set]').forEach(b=>b.classList.toggle('on',b.dataset.themeSet===t)); }
+  function themeUI(){ let t='auto'; try{ t=localStorage.getItem('nflpicks_theme')||'auto'; }catch(e){} document.querySelectorAll('[data-theme-set]').forEach(b=>b.classList.toggle('on',b.dataset.themeSet===t)); setSum(); }
+  // ---------- Settings: a short list; each row opens its own page ----------
+  function setPage(pg){
+    document.querySelectorAll('#settings .spg').forEach(x=>x.hidden=x.dataset.pg!==pg);
+    const sh=document.querySelector('#settings .sheet'); if(sh) sh.scrollTop=0;
+  }
+  document.getElementById('settings').addEventListener('click',e=>{ const g=e.target.closest('[data-go]'); if(g){ setPage(g.dataset.go); } });
+  function setSum(){
+    const q=id=>document.getElementById(id);
+    if(!q('svTheme')) return;
+    let th='auto', tt=''; try{ th=localStorage.getItem('nflpicks_theme')||'auto'; tt=localStorage.getItem('nflpicks_tteam')||''; }catch(e){}
+    q('svTheme').textContent={auto:'Auto',light:'Light',dark:'Dark'}[th]||'Auto';
+    const t=THEMES.find(x=>x.id===tt);
+    q('svTeam').innerHTML=`<i class="ssw" style="background:${t?(t.ink||t.bar):'#0b1f3a'}"></i>${esc(t?(t.set==='Eagles'?'Eagles · '+t.name:t.name):'Greco Picks')}`;
+    let st='loading'; try{ st=pushStatus(); }catch(e){}
+    q('svNotif').textContent={on:'On',off:'Off',desktop:'Phone only',blocked:'Blocked',ios:'Add to home screen first',unsupported:'Not available',error:'Needs a fix',loading:'…'}[st]||'';
+    if(state&&state.me){ q('setName').textContent=state.me.name; const tm=(typeof TEAMN!=='undefined'&&TEAMN[state.me.id])||''; q('setTeam').textContent=tm||'Name, team name and picture'; }
+  }
   document.getElementById('themeSeg').addEventListener('click',e=>{
     const b=e.target.closest('[data-theme-set]'); if(!b) return; const t=b.dataset.themeSet;
     try{ if(t==='auto') localStorage.removeItem('nflpicks_theme'); else localStorage.setItem('nflpicks_theme',t); }catch(x){}
@@ -3082,7 +3158,7 @@
   });
   function updateCounts(){
     if(people){ const rq=(people.requests||[]).length, bd=document.getElementById('adminBadge'), at=document.getElementById('atReq'); bd.hidden=!rq; bd.textContent=rq||''; at.hidden=!rq; at.textContent=rq||''; }
-    if(state){ const n=((state.me&&state.me.hidden)||[]).length; document.getElementById('hideCount').textContent=n?n+' hidden on your screens':'Only affects your screens'; }
+    if(state){ const n=((state.me&&state.me.hidden)||[]).length; document.getElementById('hideCount').textContent=n?n+' hidden':'None'; }
   }
   // ---------- Invite links (admin) ----------
   let invites=[];
@@ -3341,6 +3417,7 @@
     refreshPushUI();
     updateVer();
     if(state){ document.getElementById('reqWrap').hidden=!!state.me.isAdmin; document.querySelectorAll('.adminName').forEach(x=>x.textContent=state.adminName||'Paul'); updateCounts(); setAvUI(); if(state.me.isAdmin) loadPeople(); }
+    setPage('main'); setSum();
     settings.classList.add('on');
   });
   document.getElementById('setClose').addEventListener('click',()=>settings.classList.remove('on'));
