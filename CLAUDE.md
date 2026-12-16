@@ -32,6 +32,19 @@
 - Last season's regular-season champ keeps a gold outline on their picture through
   the next season. The playoff champ does not carry over that way.
 
+## Who can do what
+- Only Paul (admin) manages people: hiding people, names, groups, links, retire/delete.
+- Players can invite others with a link for one of THEIR groups (they pick which if
+  they're in several), or send Paul a name. Anyone joining by invite link — new
+  players and players joining another group — waits for Paul's approval first.
+- Anything that can't be undone, or that notifies everyone, asks Paul to confirm.
+
+## Look and feel
+- Buttons use one system everywhere: main buttons are full width with the same
+  height, corners and text; outlined for second choices; red for can't-undo.
+  Only buttons sitting in a row next to a box (or chips) stay compact.
+- Settings is a short list; each row opens its own page with "‹ Settings" back.
+
 ## Seasons
 - Only the current week's schedule is loaded (or auto-updates).
 - Must carry over every season with no manual rebuild.

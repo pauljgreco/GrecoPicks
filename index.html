@@ -218,7 +218,20 @@
   /* Notifications */
   .nbox{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:8px}
   .nbox p{margin:0 0 10px;font-size:15px;color:var(--muted);line-height:1.4}
-  .nbtn{font:inherit;font-weight:600;padding:9px 14px;border-radius:10px;border:0;background:var(--accent);color:var(--on-accent,#fff);cursor:pointer}
+  /* Buttons: one system everywhere. Main = full width, same height/corners/text; .alt = outlined second choice; .danger = can't be undone; .inline = sits in a row next to a box */
+  .nbtn{display:block;width:100%;box-sizing:border-box;margin:12px 0 0;min-height:48px;padding:12px 16px;border-radius:12px;border:1.5px solid var(--accent);background:var(--accent);color:var(--on-accent,#fff);font:inherit;font-size:16px;font-weight:700;line-height:1.2;text-align:center;cursor:pointer}
+  .nbtn:disabled{opacity:.6}
+  .nbtn.alt{background:none;color:var(--accent)}
+  .nbtn[hidden],.avup[hidden]{display:none}
+  .nbtn.danger{background:#dc2626;border-color:#dc2626;color:#fff}
+  .nbtn.inline{display:inline-block;width:auto;margin:0;min-height:0;padding:9px 14px;font-size:15px;flex:none}
+  .nbox>.nbtn:first-child,.nbox>p:empty+.nbtn{margin-top:0}
+  /* two buttons side by side: equal halves, same height */
+  .pbtns,.avrow,.btnrow{display:flex;gap:8px;margin-top:12px}
+  .pbtns>button,.avrow>button,.btnrow>button{flex:1;max-width:none;margin:0;min-height:48px;padding:12px 10px;border-radius:12px;font:inherit;font-size:16px;font-weight:700}
+  .pbtns>.sbtn,.avrow>.sbtn,.btnrow>.sbtn{border:1.5px solid var(--accent);background:none;color:var(--accent)}
+  .req .acts{display:flex;gap:8px}
+  .req .acts button{flex:1;min-height:42px;font-weight:700;border-radius:10px}
   .tog{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-top:1px solid var(--line);font-size:15px}
   .tog small{display:block;color:var(--muted);font-size:13px}
   .tog input{width:22px;height:22px;accent-color:var(--accent)}
@@ -254,6 +267,7 @@
   #confSheet{position:fixed;inset:0;z-index:40;background:rgba(0,0,0,.5);display:none;align-items:flex-end;justify-content:center}
   #confSheet.on{display:flex}
   #cfYes.danger{background:#dc2626;border-color:#dc2626;color:#fff}
+  #cfNo{color:var(--ink);border-color:var(--line)}
   .gchips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
   .gchip{display:inline-flex;align-items:center;gap:6px;padding:7px 12px 7px 7px;border-radius:99px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:14px;font-weight:600;cursor:pointer}
   .gchip.on{border-color:var(--accent);background:var(--sel);font-weight:800}
@@ -459,7 +473,7 @@
   .phero .pnm{font-size:24px;font-weight:800;margin-top:12px;line-height:1.2}
   .phero .ptm{color:var(--muted);font-weight:600;margin-top:2px}
   .pbtns{display:flex;gap:10px;justify-content:center;margin-top:14px;width:100%}
-  .pbtns .sbtn,.pbtns .nbtn{flex:1;max-width:170px;padding:10px 12px;border-radius:999px;font-weight:700}
+
   .pavbtn{position:relative;border:0;background:none;padding:0;cursor:pointer;border-radius:50%}
   .pavcam{position:absolute;right:2px;bottom:2px;width:34px;height:34px;border-radius:50%;background:var(--accent);display:flex;align-items:center;justify-content:center;font-size:16px;box-shadow:0 0 0 3px var(--card)}
   .plink{background:none;border:0;color:var(--accent);font:inherit;font-weight:700;margin-top:10px;cursor:pointer}
@@ -524,7 +538,7 @@
   .avhead{display:flex;flex-direction:column;align-items:center;gap:10px;margin:4px 0 8px}
   .avhead .sbtn{font-size:14px}
   #avSheet .avcur{display:flex;justify-content:center;margin:6px 0 14px}
-  .avup{display:block;width:100%;padding:14px;border-radius:12px;border:0;background:var(--accent);color:var(--accent-ink,#fff);font:inherit;font-weight:700;font-size:16px;cursor:pointer}
+  .avup{display:block;width:100%;box-sizing:border-box;min-height:48px;padding:12px 16px;border-radius:12px;border:1.5px solid var(--accent);background:var(--accent);color:var(--on-accent,#fff);font:inherit;font-weight:700;font-size:16px;line-height:1.2;cursor:pointer}
   .avgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(46px,1fr));gap:8px}
   .avgrid button{aspect-ratio:1;border-radius:50%;border:1px solid var(--line);background:var(--card);font-size:24px;padding:0;cursor:pointer;display:flex;align-items:center;justify-content:center}
   .avgrid button img{width:72%;height:72%;object-fit:contain}
@@ -670,7 +684,7 @@
       <div class="nbox" id="invBox">
         <p style="margin:0 0 10px">Send someone a link to join <span id="invGrpTxt">your group</span>. When they join, <span class="adminName">Paul</span> approves them before they're in.</p>
         <div class="gchips" id="invGroups"></div>
-        <button class="nbtn" id="invShare" style="width:100%">🔗 Share invite link</button>
+        <button class="nbtn" id="invShare">🔗 Share invite link</button>
         <p id="invNote" style="margin:8px 0 0;font-size:12.5px;color:var(--muted)"></p>
       </div>
       <h3 style="margin-top:18px">Or just send a name</h3>
@@ -678,7 +692,7 @@
         <p id="reqIntro">Know someone who wants to play? Send a request and <span class="adminName">Paul</span> will add them.</p>
         <input id="reqName" maxlength="20" autocomplete="off" placeholder="Their name" aria-label="Their name" style="width:100%;font:inherit;font-size:16px;padding:9px 10px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);margin-bottom:8px">
         <input id="reqNote" maxlength="200" autocomplete="off" placeholder="Optional note, e.g. my cousin, put him in Greco" aria-label="Note" style="width:100%;font:inherit;font-size:16px;padding:9px 10px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink)">
-        <button class="nbtn" id="reqSend" style="margin-top:10px">Send request to <span class="adminName">Paul</span></button>
+        <button class="nbtn" id="reqSend">Send request to <span class="adminName">Paul</span></button>
       </div>
     </div>
     <div class="spg" data-pg="report" hidden>
@@ -686,7 +700,7 @@
       <div class="nbox rep">
         <p>Something not working or look wrong? Tell us what happened. Your name and phone details are sent along automatically.</p>
       <textarea id="repText" maxlength="2000" placeholder="e.g. My pick for the Bears game didn't save"></textarea>
-      <button class="nbtn" id="repSend" style="margin-top:10px">Send report</button>
+      <button class="nbtn" id="repSend">Send report</button>
       </div>
     </div>
     <div class="spg" data-pg="fix" hidden>
@@ -695,7 +709,7 @@
         <p>Stuck on an old version? Tap <b>Get the latest version</b>. Still acting weird, or notifications won't turn on? <b>Reset</b> clears everything the app has saved on this phone and reloads it fresh. Your picks are safe, and you stay signed in.</p>
       <button class="nbtn" id="appUpdate">Get the latest version</button>
       <p style="margin:6px 0 12px;font-size:13px">Throws away the saved copy of the app and loads the newest one from the internet right now. You stay signed in and nothing else is cleared.</p>
-      <button class="nbtn" id="appReset" style="background:none;color:var(--accent);border:1px solid var(--accent)">Reset the app on this phone</button>
+      <button class="nbtn alt" id="appReset">Reset the app on this phone</button>
       </div>
     </div>
   </div>
@@ -764,7 +778,7 @@
     <div class="atabs" role="tablist"><button data-atab="people" class="on">People<i id="atReq" hidden></i></button><button data-atab="invites">Invites</button><button data-atab="groups">Groups</button><button data-atab="tools">Tools</button></div>
     <div class="apane" data-apane="people">
     <div id="reqList"></div>
-    <div class="namerow"><input id="addName" maxlength="20" autocomplete="off" placeholder="Add someone: their name" aria-label="New person's name"><button class="nbtn" id="addBtn">Add</button></div>
+    <div class="namerow"><input id="addName" maxlength="20" autocomplete="off" placeholder="Add someone: their name" aria-label="New person's name"><button class="nbtn inline" id="addBtn">Add</button></div>
     <div class="ptools"><input id="pSearch" type="search" placeholder="Search names or groups" aria-label="Search people"><select id="pFilter" aria-label="Filter"></select></div>
     <div id="people"><p>Loading…</p></div>
     <details class="faq" style="margin-top:12px"><summary>How this works</summary><div>Tap a name to open it. <b>Name</b> and <b>team name</b>: edit and Save. <b>Groups</b>: tap a group to add or remove them (or <b>+ New group</b>), then <b>Save groups</b>; you're in every group automatically. New link, Retire, Delete and anything that notifies everyone ask you to confirm first. <b>New link</b> replaces someone's link (old one stops working). <b>Retire</b> is for people who stopped playing: they disappear for everyone and their link stops working, but their past picks stay in Stats. <b>Delete permanently</b> (retired people only) removes them and all their picks for good.</div></details>
@@ -776,16 +790,16 @@
     <div class="invbox" id="invBox">
       <b>🔗 Invite links</b>
       <div id="invList"></div>
-      <div class="namerow" style="margin-top:8px"><select id="invGroup" aria-label="Group for the invite link"></select><input id="invNew" maxlength="30" autocomplete="off" placeholder="New group name" aria-label="New group name" hidden><button class="nbtn" id="invMake">Make link</button></div>
+      <div class="namerow" style="margin-top:8px"><select id="invGroup" aria-label="Group for the invite link"></select><input id="invNew" maxlength="30" autocomplete="off" placeholder="New group name" aria-label="New group name" hidden><button class="nbtn inline" id="invMake">Make link</button></div>
       <small>Anyone with the link can join that group for 7 days. You get a 🔔 when someone joins.</small>
     </div>
     </div>
     <div class="apane" data-apane="tools" hidden>
-    <button class="sbtn" id="sbAdmBtn" style="width:100%;margin-top:8px" hidden>🏈 Super Bowl answers</button>
-    <button class="sbtn" data-nudge="ALL" style="width:100%;margin-top:8px">🔔 Remind everyone with open picks</button>
-    <button class="sbtn" id="updNotice" style="width:100%;margin-top:8px" hidden></button>
-    <button class="sbtn" id="avPreviewBtn" style="width:100%;margin-top:8px">👀 Preview the avatar popup (just you)</button>
-    <button class="sbtn" id="gsPreviewBtn" style="width:100%;margin-top:8px">👀 Preview the new-player checklist (just you)</button>
+    <button class="nbtn alt" id="sbAdmBtn" hidden>🏈 Super Bowl answers</button>
+    <button class="nbtn alt" data-nudge="ALL">🔔 Remind everyone with open picks</button>
+    <button class="nbtn alt" id="updNotice" hidden></button>
+    <button class="nbtn alt" id="avPreviewBtn">👀 Preview the avatar popup (just you)</button>
+    <button class="nbtn alt" id="gsPreviewBtn">👀 Preview the new-player checklist (just you)</button>
     </div>
   </div>
 </div>
@@ -794,7 +808,7 @@
   <div class="sheet">
     <h2 id="cfTitle" style="margin:4px 0 8px">Are you sure?</h2>
     <div id="cfBody" style="color:var(--muted);margin-bottom:16px"></div>
-    <div style="display:flex;gap:8px"><button class="sbtn" id="cfNo" style="flex:1">Cancel</button><button class="nbtn" id="cfYes" style="flex:1"></button></div>
+    <div class="btnrow"><button class="sbtn" id="cfNo">Cancel</button><button class="nbtn" id="cfYes"></button></div>
   </div>
 </div>
 <div id="sbaSheet" role="dialog" aria-modal="true" aria-label="Super Bowl answers">
@@ -825,7 +839,7 @@
     <div class="ptools"><input id="spSearch" type="search" placeholder="Search names or groups" aria-label="Search"></div>
     <div class="acts" style="display:flex;gap:6px;margin:6px 0"><button class="sbtn" data-spall="1">Select all</button><button class="sbtn" data-spme="1">Just me</button></div>
     <div id="spList"></div>
-    <button class="nbtn" id="spDone" style="margin-top:12px;width:100%">Done</button>
+    <button class="nbtn" id="spDone">Done</button>
   </div>
 </div>
 
@@ -1436,7 +1450,7 @@
 
   // ---------- Tiebreaker (last game of the week) ----------
   let tbSaving=false;
-  function tbInput(v,id){ return `<div class="tbrow"><button class="tbstep" data-tbstep="-1" aria-label="Minus one">−</button><input id="${id||'tbIn'}" type="number" inputmode="numeric" min="0" max="200" value="${v==null?'':esc(v)}" placeholder="45" aria-label="Total points guess"><button class="tbstep" data-tbstep="1" aria-label="Plus one">+</button><button class="nbtn" data-tbsave="${id||'tbIn'}">${id==='tbIn2'?'Save & lock':v==null?'Save':'Update'}</button></div>`; }
+  function tbInput(v,id){ return `<div class="tbrow"><button class="tbstep" data-tbstep="-1" aria-label="Minus one">−</button><input id="${id||'tbIn'}" type="number" inputmode="numeric" min="0" max="200" value="${v==null?'':esc(v)}" placeholder="45" aria-label="Total points guess"><button class="tbstep" data-tbstep="1" aria-label="Plus one">+</button><button class="nbtn inline" data-tbsave="${id||'tbIn'}">${id==='tbIn2'?'Save & lock':v==null?'Save':'Update'}</button></div>`; }
   function tbNeeded(){ const t=state&&state.tiebreak; if(t&&state.props&&t.gameId===state.props.gameId) return !state.props.locked&&!propsAllDone(); return !!(t&&!t.locked&&t.mine==null); }
   // Save right away on screen; the script catches up in the background (no frozen button).
   function saveTb(v){
@@ -1636,8 +1650,8 @@
     el.innerHTML=`<p style="color:var(--muted);margin:0 0 8px">${esc(sbName(P.season))} · ${esc(P.away.name)} vs ${esc(P.home.name)}. ESPN fills in the game props on its own; tap any one to set or fix it.</p>
       ${rows}
       <div class="sbarow" style="cursor:default"><span>Over/under line</span><span>${P.line!=null?esc(P.line):'<span style="color:var(--muted)">Not set</span>'}</span></div>
-      <div class="lnrow"><button class="tbstep" data-ln="-0.5">−</button><b>${esc(sbaLine)}</b><button class="tbstep" data-ln="0.5">+</button><button class="nbtn" data-lnsave="1">Set line</button></div>
-      <button class="sbtn" data-mvpedit="1" style="width:100%;margin-top:6px">⭐ Edit the MVP list (${(P.mvp||[]).length} players)</button>
+      <div class="lnrow"><button class="tbstep" data-ln="-0.5">−</button><b>${esc(sbaLine)}</b><button class="tbstep" data-ln="0.5">+</button><button class="nbtn inline" data-lnsave="1">Set line</button></div>
+      <button class="nbtn alt" data-mvpedit="1">⭐ Edit the MVP list (${(P.mvp||[]).length} players)</button>
       <div id="mvpEdit"></div>`;
   }
   function renderMvpEdit(){
@@ -1646,7 +1660,7 @@
     const P=state.props, on=new Set((P.mvp||[]).map(x=>x.id)), ord=['QB','RB','WR','TE','DE','LB','DT','CB','S','K','P'];
     const team=(t,list)=>`<div class="ptm">${t.logo?`<img src="${esc(t.logo)}" alt="">`:''}${esc(t.name)}</div>`+list.slice().sort((a,b)=>(on.has(b.id)-on.has(a.id))||((ord.indexOf(a.pos)+99)%99-(ord.indexOf(b.pos)+99)%99)||a.n.localeCompare(b.n))
       .map(p=>`<label class="prow"><input type="checkbox" data-mvp="${esc(p.id)}"${on.has(p.id)?' checked':''}>${esc(p.n)}<span class="ps">${esc(p.pos)}</span></label>`).join('');
-    el.innerHTML=team(P.away,SBR.away)+team(P.home,SBR.home)+`<button class="nbtn" data-mvpsave="1" style="width:100%;margin-top:8px;position:sticky;bottom:0">Save MVP list</button>`;
+    el.innerHTML=team(P.away,SBR.away)+team(P.home,SBR.home)+`<button class="nbtn" data-mvpsave="1" style="position:sticky;bottom:0">Save MVP list</button>`;
   }
   document.getElementById('sbAdmBtn').addEventListener('click',()=>{ sbaLine=null; SBR=null; renderSba(); sbaEl.classList.add('on'); });
   document.getElementById('sbaClose').addEventListener('click',()=>sbaEl.classList.remove('on'));
@@ -1818,7 +1832,7 @@
     if(none.length) notes.push(`<div class="rcnote"><b>Nobody got it 🙈</b>${none.map(esc).join(', ')}</div>`);
     if(all) notes.push(`<div class="rcnote"><b>Everybody got it 🔒</b>All ${allN} of you nailed ${all} game${all>1?'s':''}.</div>`);
     if(notes.length) html+=`<h3>Notable</h3>`+notes.join('');
-    html+=`<button class="nbtn" data-sharest="${esc(wk)}" style="width:100%;margin-top:14px">📸 Share / save as picture</button>`;
+    html+=`<button class="nbtn" data-sharest="${esc(wk)}">📸 Share / save as picture</button>`;
     return {title:label+' recap', html};
   }
   function showRecap(wk){
@@ -2431,17 +2445,17 @@
     else if(st==='error') top='<p>Notifications couldn\'t start: <b>'+esc(pushErr)+'</b></p>';
     else if(st==='off') top='<ul class="pitch"><li>📊 Your <b>results &amp; weekly recap</b> the moment Monday\'s game ends</li><li>⏰ A heads-up <b>before picks lock</b>, only if you still have picks to make</li><li>🗓️ A ping when the <b>next week\'s games are up</b></li></ul><p style="font-size:13px;margin:0 0 10px">You pick which ones you get, and you can turn them off any time.</p><button class="nbtn" data-push="on">Turn on notifications</button>';
     else top='<p>✅ Notifications are on for this phone. Choose what you get:</p>';
-    const testBtn=st==='on'?'<button class="nbtn" data-push="testme" style="margin-top:12px">Send me a test notification</button><br>':'';
-    const off=st==='on'?'<button class="nbtn" data-push="off" style="background:none;color:var(--muted);border:1px solid var(--line);margin-top:12px">Turn off notifications on this phone</button>':'';
+    const testBtn=st==='on'?'<button class="nbtn" data-push="testme">Send me a test notification</button><br>':'';
+    const off=st==='on'?'<button class="nbtn alt" data-push="off">Turn off notifications on this phone</button>':'';
     const tog=(k,t,sub)=>`<label class="tog"><span>${t}<small>${sub}</small></span><input type="checkbox" data-pref="${k}"${p[k]?' checked':''}></label>`;
     let diag='', showDiag=false;
     try{ showDiag=localStorage.getItem('nflpicks_diag')==='1'; }catch(e){}
     if(showDiag){
       const sub=OS&&OS.User&&OS.User.PushSubscription;
-      diag=`<button class="nbtn" data-push="local" style="margin-top:12px;background:none;color:var(--accent);border:1px solid var(--accent)">Show a test notification (no internet)</button><p style="font-size:12px;margin:10px 0 0;word-break:break-all">Details: status ${esc(st)} · permission ${esc(('Notification' in window)?Notification.permission:'n/a')} · opted in ${esc(sub?String(sub.optedIn):'-')} · subscription ${esc(sub&&sub.id?sub.id.slice(0,8)+'…':'none')} · token ${esc(sub&&sub.token?'yes':'no')} · worker <span id="swinfo">…</span></p>`;
+      diag=`<button class="nbtn alt" data-push="local">Show a test notification (no internet)</button><p style="font-size:12px;margin:10px 0 0;word-break:break-all">Details: status ${esc(st)} · permission ${esc(('Notification' in window)?Notification.permission:'n/a')} · opted in ${esc(sub?String(sub.optedIn):'-')} · subscription ${esc(sub&&sub.id?sub.id.slice(0,8)+'…':'none')} · token ${esc(sub&&sub.token?'yes':'no')} · worker <span id="swinfo">…</span></p>`;
       if('serviceWorker' in navigator) navigator.serviceWorker.getRegistrations().then(rs=>{const el=document.getElementById('swinfo'); if(el) el.textContent=rs.length?rs.map(r=>(r.active&&r.active.scriptURL||'?').replace(location.origin,'')).join(', '):'none';}).catch(()=>{});
     }
-    const reset=(st==='on'||st==='off'||st==='error')?'<button class="nbtn" data-push="reset" style="margin-top:12px;background:none;color:var(--muted);border:1px dashed var(--line)">Reset notifications on this phone</button><p style="font-size:12px;color:var(--muted);margin:6px 0 0">Not getting them, or the button won\'t turn on? Reset clears this phone\'s sign-up and starts fresh.</p>':'';
+    const reset=(st==='on'||st==='off'||st==='error')?'<button class="nbtn alt" data-push="reset">Reset notifications on this phone</button><p style="font-size:12px;color:var(--muted);margin:6px 0 0">Not getting them, or the button won\'t turn on? Reset clears this phone\'s sign-up and starts fresh.</p>':'';
     const log=showDiag?'<pre id="plog" style="font-size:11px;white-space:pre-wrap;color:var(--muted);margin:10px 0 0">'+esc(pushLog.join('\n'))+'</pre>':'';
     const diagTog='<label class="tog" style="margin-top:14px"><span>Show troubleshooting details<small>Only needed if Paul asks for a screenshot</small></span><input type="checkbox" id="diagTog"'+(showDiag?' checked':'')+'></label>';
     if(st==='desktop'){ box.innerHTML=top; fillQrs(); setSum(); return; }
@@ -2849,8 +2863,8 @@
       ${me?'':h2hHtml(id,p.name)}
       ${badges.length?`<h3>Right now</h3><p>${badges.map(esc).join('<br>')}</p>`:''}
       ${state.me.isAdmin&&!me?(()=>{ const openN=(state.games||[]).filter(g=>!(g.locked||Date.now()>=new Date(g.kickoff).getTime())&&!(g.all||{})[id]).length;
-        return `<h3>Nudge</h3><button class="nbtn" data-nudge="${esc(id)}" style="width:100%">🔔 Remind ${esc(p.name)} to pick${openN?' ('+openN+' open)':''}</button><p style="color:var(--muted);font-size:13px;margin-top:6px">Sends them a notification right now with how many picks they still need this week. Only you can do this.</p>`; })():''}
-      ${state.me.isAdmin&&id!==state.adminId&&!me?`<h3>Edit groups (only you can)</h3><div class="namerow"><input id="pTags" value="${esc(groups.join(', '))}" placeholder="e.g. Greco's, Friends" maxlength="80"><button class="nbtn" id="pTagSave" data-id="${esc(id)}">Save</button></div><p style="color:var(--muted);font-size:13px;margin-top:6px">Separate with commas.${(state.groups||[]).length?' In use: '+state.groups.map(esc).join(', '):''}</p>`:''}
+        return `<h3>Nudge</h3><button class="nbtn" data-nudge="${esc(id)}">🔔 Remind ${esc(p.name)} to pick${openN?' ('+openN+' open)':''}</button><p style="color:var(--muted);font-size:13px;margin-top:6px">Sends them a notification right now with how many picks they still need this week. Only you can do this.</p>`; })():''}
+      ${state.me.isAdmin&&id!==state.adminId&&!me?`<h3>Edit groups (only you can)</h3><div class="namerow"><input id="pTags" value="${esc(groups.join(', '))}" placeholder="e.g. Greco's, Friends" maxlength="80"><button class="nbtn inline" id="pTagSave" data-id="${esc(id)}">Save</button></div><p style="color:var(--muted);font-size:13px;margin-top:6px">Separate with commas.${(state.groups||[]).length?' In use: '+state.groups.map(esc).join(', '):''}</p>`:''}
       ${me?`<p style="color:var(--muted);font-size:14px">${state.me.isAdmin?'You\'re in every group. ':''}${state.me.isAdmin?'':'Groups are set by '+esc(state.adminName||'Paul')+'.'}</p>`:''}`);
     profGr=gr; profId=id; document.getElementById('profile').classList.add('on');
     if(me&&edit) setTimeout(()=>{ const i=document.getElementById('pName'); if(i) i.focus(); },250);
@@ -3121,7 +3135,7 @@
     const cur=GSEL[p.id]||(GSEL[p.id]=new Set(p.groups||[]));
     const all=Array.from(new Set((people.groups||[]).concat(Array.from(cur)))).sort((a,b)=>a.localeCompare(b));
     const changed=JSON.stringify(Array.from(cur).sort())!==JSON.stringify((p.groups||[]).slice().sort());
-    return `<div class="pgr"><small style="color:var(--muted);font-weight:700">Groups</small><div class="gchips">${all.map(g=>`<button class="gchip${cur.has(g)?' on':''}" data-gtog="${esc(g)}" data-id="${esc(p.id)}">${gav(g,'sm')}${esc(g)}</button>`).join('')}<button class="gchip add" data-gnew="${esc(p.id)}">+ New group</button></div>${changed?`<button class="nbtn" data-pp="groups" data-id="${esc(p.id)}" style="width:100%">Save groups</button>`:''}</div>`;
+    return `<div class="pgr"><small style="color:var(--muted);font-weight:700">Groups</small><div class="gchips">${all.map(g=>`<button class="gchip${cur.has(g)?' on':''}" data-gtog="${esc(g)}" data-id="${esc(p.id)}">${gav(g,'sm')}${esc(g)}</button>`).join('')}<button class="gchip add" data-gnew="${esc(p.id)}">+ New group</button></div>${changed?`<button class="nbtn" data-pp="groups" data-id="${esc(p.id)}">Save groups</button>`:''}</div>`;
   }
   document.addEventListener('click',e=>{
     const t=e.target.closest('[data-gtog]'); if(t){ const s=GSEL[t.dataset.id]; if(!s) return; if(s.has(t.dataset.gtog)) s.delete(t.dataset.gtog); else s.add(t.dataset.gtog); renderPeople(); return; }
