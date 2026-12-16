@@ -48,6 +48,10 @@
   Others' picks show as small pictures only after you lock or the game starts.
   Finished time slots fold to one line. Live scores refresh about once a minute,
   but ONLY while a game is being played and someone has the app open.
+- Once a team is picked, the other team's whole box gets a gray see-through layer
+  (both boxes for a Tie pick). Both boxes are always the same size.
+- Last week's 👑 Winner / 💩 Bottom: a big card at the top of Picks until the next
+  week's first kickoff, then a slim one-line version for the rest of that week.
 
 ## Seasons
 - Only the current week's schedule is loaded (or auto-updates).
