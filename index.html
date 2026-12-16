@@ -40,9 +40,9 @@
   .wsum{display:flex;align-items:center;justify-content:space-between;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:9px 12px;margin-bottom:10px;font-size:14px}
   .wsum div{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
   .wsum div b{margin-right:4px;font-size:16px}
-  .wsum .tg{display:inline-flex;align-items:center;gap:4px;padding:4px 10px;border-radius:999px;font-size:13px;font-weight:700;background:var(--sel);color:var(--ink);white-space:nowrap;text-decoration:none}
-  .wsum a.tg{cursor:pointer}
-  .wsum .tg.warn{background:color-mix(in srgb,#f59e0b 18%,var(--card));color:color-mix(in srgb,#d97706 80%,var(--ink))}
+  .wsum .tg,.wline .tg{display:inline-flex;align-items:center;gap:4px;padding:4px 10px;border-radius:999px;font-size:13px;font-weight:700;background:var(--sel);color:var(--ink);white-space:nowrap;text-decoration:none}
+  .wsum a.tg,.wline a.tg{cursor:pointer}
+  .wsum .tg.warn,.wline .tg.warn{background:color-mix(in srgb,#f59e0b 18%,var(--card));color:color-mix(in srgb,#d97706 80%,var(--ink))}
   .wsum .tg.mut{background:none;color:var(--muted);font-weight:600;padding-left:2px}
   .wsum .sbtn{flex:none;border-radius:999px;font-weight:700}
   .mut{color:var(--muted);font-size:13px}
@@ -50,11 +50,48 @@
   td.rk .mv{display:block;font-size:10.5px;line-height:1.1;margin-top:1px}
   .hw{font-size:12px;color:var(--muted);margin-left:4px;white-space:nowrap}
   .slot{margin-bottom:8px}
-  .shead{display:flex;align-items:center;gap:8px;padding:9px 4px;cursor:pointer;border-bottom:2px solid var(--line);margin-bottom:8px;user-select:none;-webkit-user-select:none}
+  .wline{display:flex;align-items:center;flex-wrap:wrap;gap:6px 8px;margin:2px 2px 6px;font-size:14px;color:var(--muted)}
+  .wline b{color:var(--ink);font-size:18px;margin-right:2px}
+  .wline .ok{color:var(--win);font-weight:700}
+  .wline .tg{margin:0}
+  .tiptip{display:flex;align-items:center;gap:10px;margin:4px 0 8px;padding:9px 12px;border-radius:12px;background:var(--sel);font-size:13.5px}
+  .tiptip span{flex:1}.tiptip button{border:0;background:none;color:var(--muted);font-size:16px;cursor:pointer}
+  .gbox{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+  .grow{padding:6px 8px;border-top:1px solid var(--line)}
+  .grow:first-child{border-top:0}
+  .grow.saving{opacity:.7}
+  .gline{display:flex;align-items:center;gap:4px}
+  .side{flex:1;min-width:0;display:flex;align-items:center;gap:9px;padding:7px 8px;border-radius:11px;border:1.5px solid transparent;background:none;color:var(--ink);font:inherit;text-align:left;cursor:pointer;position:relative}
+  .side.r{justify-content:flex-end;text-align:right}
+  .side img{width:32px;height:32px;object-fit:contain;flex:none}
+  .side .tn{display:flex;flex-direction:column;min-width:0;line-height:1.15}
+  .side .tn b{font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .side .tn small{font-size:12px;color:var(--muted)}
+  .side .tn small:empty{display:none}
+  .side .ts{font-size:20px;font-weight:800;margin:0 2px;font-variant-numeric:tabular-nums}
+  .side.on{background:var(--sel);border-color:var(--accent)}
+  .side.on.up{border-color:var(--win);background:color-mix(in srgb,var(--win) 12%,var(--card))}
+  .side.on.down{border-color:var(--loss);background:color-mix(in srgb,var(--loss) 10%,var(--card))}
+  .side.lost{opacity:.5}
+  .side:disabled{cursor:default}
+  .side .lkb{position:absolute;top:-8px;left:-4px;font-style:normal;font-size:12px;background:var(--card);border-radius:99px;padding:0 2px;line-height:1.2}
+  .side.r .lkb{left:auto;right:-4px}
+  .at{flex:none;min-width:30px;padding:6px 4px;border:1.5px solid transparent;border-radius:99px;background:none;color:var(--muted);font:inherit;font-size:13px;font-weight:700;text-align:center;cursor:pointer}
+  .at.on{border-color:var(--accent);background:var(--sel);color:var(--ink);padding:6px 9px}
+  .at.st{font-size:11.5px;font-weight:700;color:var(--muted);cursor:default;max-width:72px;line-height:1.2}
+  .at:disabled{cursor:default}
+  .who{display:flex;flex-wrap:wrap;gap:4px 12px;padding:2px 8px 6px;font-size:12.5px;color:var(--muted)}
+  .who .wp{display:inline-flex;align-items:center;gap:3px}
+  .who em{font-style:normal;font-weight:700;color:var(--ink);margin-right:2px}
+  .who .av{margin:0}
+  .mutd{color:var(--muted)}
+  .live{color:var(--loss);font-weight:800;font-size:13px}
+  .av.xs{width:20px;height:20px;font-size:10px}
+  .shead{display:flex;align-items:center;gap:8px;padding:12px 4px 6px;cursor:pointer;user-select:none;-webkit-user-select:none}
   .shead .chev{width:14px;color:var(--muted)}
   .shead .sl{flex:1;font-weight:700;font-size:15px}
   .shead .sl small{display:block;font-weight:400;color:var(--muted);font-size:13px;margin-top:1px}
-  .lkslot{flex:none;font:inherit;font-size:13px;font-weight:700;padding:6px 10px;border-radius:999px;border:0;background:var(--accent);color:var(--on-accent,#fff);cursor:pointer}
+  .lkslot{flex:none;font:inherit;font-size:13px;font-weight:700;padding:5px 12px;border-radius:999px;border:1.5px solid var(--accent);background:none;color:var(--accent);cursor:pointer}
   .lk1{font:inherit;font-size:12px;font-weight:600;padding:2px 9px;margin-left:6px;border-radius:999px;border:1px solid var(--accent);background:none;color:var(--accent);cursor:pointer}
   #lockbar{position:fixed;left:0;right:0;bottom:0;z-index:15;padding:10px 16px calc(10px + env(safe-area-inset-bottom));background:linear-gradient(transparent,var(--bg) 35%)}
   #lockbar button{display:block;width:100%;max-width:640px;margin:0 auto;font:inherit;font-size:17px;font-weight:700;padding:14px;border:0;border-radius:14px;background:var(--accent);color:var(--on-accent,#fff);box-shadow:0 6px 20px rgba(0,0,0,.25);cursor:pointer}
@@ -908,7 +945,7 @@
 
 <script>
   // ---------- Who is this? (key comes from the personal link, then is remembered) ----------
-  const APP_VERSION = '2.30.0';
+  const APP_VERSION = '2.31.0';
   const params = new URLSearchParams(location.search);
   const urlKey = (params.get('k') || '').toLowerCase();
   let KEY = '';
@@ -1121,21 +1158,25 @@
   function setSlotPrefs(o){ try{ localStorage.setItem(slotKey(),JSON.stringify(o)); }catch(e){} }
   function slotOpen(sl){
     const p=slotPrefs(); if(sl.id in p) return !!p[sl.id];
-    return sl.c.open+sl.c.picked>0 || sl.games.some(g=>g.status==='in');   // default: open if anything left to pick/lock, or a game is live
+    return !sl.games.every(g=>g.status==='final');   // default: open until every game in the slot is final (then it folds to one line)
   }
   const cnts=c=>[c.locked?`🔒 ${c.locked}`:'',c.picked?`✏️ ${c.picked}`:'',c.open?`⬜ ${c.open}`:''].filter(Boolean).join(' · ');
   function slotsView(s){
     const slots=slotsOf(s.games);
     const T={open:0,picked:0,locked:0,started:0}; slots.forEach(sl=>Object.keys(T).forEach(k=>T[k]+=sl.c[k]));
-    const anyOpen=slots.some(slotOpen);
-    const head=`<div class="wsum"><div><b>${esc(((s.weeks||[]).find(w=>w.key===s.selected)||{}).label||'').split(' · ')[0]}</b>
-        ${T.locked?`<span class="tg">🔒 ${T.locked} locked</span>`:''}${T.picked?`<a class="tg warn" data-jump="picked">✏️ ${T.picked} not locked</a>`:''}${T.open?`<a class="tg warn" data-jump="open">⬜ ${T.open} to pick</a>`:''}${tbNeeded()?(sbSel()?`<a class="tg warn" data-jump="tb">🏈 Props</a>`:`<a class="tg warn" data-jump="tb">🎯 Tiebreaker</a>`):''}${T.started?`<span class="tg mut">${T.started} started</span>`:''}</div>
-        <button class="sbtn" data-slots="${anyOpen?'collapse':'expand'}">${anyOpen?'Collapse all':'Expand all'}</button></div>`;
+    const total=s.games.length, mineN=s.games.filter(g=>g.mine&&g.mine.pick).length, lockedN=s.games.filter(g=>g.mine&&g.mine.locked).length;
+    const todo=[T.open?`<a class="tg warn" data-jump="open">${T.open} to pick</a>`:'',tbNeeded()?(sbSel()?`<a class="tg warn" data-jump="tb">🏈 Props</a>`:`<a class="tg warn" data-jump="tb">🎯 Tiebreaker</a>`):''].filter(Boolean).join('');
+    const wk=esc(((s.weeks||[]).find(w=>w.key===s.selected)||{}).label||'').split(' · ')[0];
+    const head=`<div class="wline"><b>${wk}</b><span>${mineN} of ${total} picked${lockedN?' · '+lockedN+' locked':''}</span>${todo||(T.open+T.picked===0&&!tbNeeded()?'<span class="ok">✓ All set</span>':'')}</div>${tieTip()}`;
     return head+slots.map(sl=>{
-      const op=slotOpen(sl), done=sl.c.open+sl.c.picked===0;
-      const act=sl.c.started===sl.games.length?'<span class="mut">Started</span>':sl.c.picked?`<button class="lkslot" data-lockslot="${esc(sl.id)}">${sl.c.picked===1?'Lock pick':'Lock '+sl.c.picked+' picks'}</button>`:done?'<span class="mut">🔒 Locked</span>':`<span class="mut">${sl.c.locked} of ${sl.games.length-sl.c.started} picked</span>`;
-      return `<div class="slot${op?' open':''}"><div class="shead" data-slot="${esc(sl.id)}"><span class="chev">${op?'▾':'▸'}</span><span class="sl">${esc(sl.label)}<small>${cnts(sl.c)}${sl.c.started&&sl.c.started<sl.games.length?' · '+sl.c.started+' started':''}</small></span>${act}</div>
-        ${op?sl.games.map(card).join(''):''}</div>`;
+      const op=slotOpen(sl), fin=sl.games.every(g=>g.status==='final');
+      let act;
+      if(sl.c.picked) act=`<button class="lkslot" data-lockslot="${esc(sl.id)}">🔒 Lock ${sl.c.picked}</button>`;
+      else if(fin){ const r=sl.games.map(g=>g.mine&&g.mine.result).filter(Boolean), w=r.filter(x=>x==='W').length; act=`<span class="mut">${r.length?'You went '+w+'-'+(r.length-w)+(w===r.length?' ✓':''):'Final'}</span>`; }
+      else if(sl.games.some(g=>g.status==='in')) act='<span class="live">● Live</span>';
+      else { const n=sl.games.length, k=sl.games.filter(g=>g.mine&&g.mine.pick).length; act=`<span class="mut">${k} of ${n}${k===n?' ✓':''}</span>`; }
+      return `<div class="slot${op?' open':''}"><div class="shead" data-slot="${esc(sl.id)}"><span class="chev">${op?'▾':'▸'}</span><span class="sl">${esc(sl.label)}</span>${act}</div>
+        ${op?`<div class="gbox">${sl.games.map(gameRow).join('')}</div>`:''}</div>`;
     }).join('');
   }
   function lockBar(s){
@@ -2220,6 +2261,65 @@
       ${admin}
     </div>`;
   }
+
+  // ---------- One row per game: tap a team to pick it, tap @ for a tie ----------
+  function tieTip(){
+    if(!state.games.some(g=>g.canTie&&!started(g))) return '';
+    try{ if(localStorage.getItem('nflpicks_tietip')) return ''; }catch(e){}
+    return `<div class="tiptip"><span>👆 Tap a team to pick it. Think it ends in a tie? Tap the <b>@</b> in the middle.</span><button data-tietip="1" aria-label="Got it">✕</button></div>`;
+  }
+  document.addEventListener('click',e=>{ if(e.target.closest('[data-tietip]')){ try{ localStorage.setItem('nflpicks_tietip','1'); }catch(x){} render(); } });
+  function gameRow(g){
+    const s=state, my=g.mine&&g.mine.pick, mineLocked=!!(g.mine&&g.mine.locked), locked=started(g);
+    const open=!locked&&!g.frozen&&!mineLocked, live=g.status==='in', fin=g.status==='final', show=live||fin;
+    const sc=t=>Number(t.score||0);
+    const side=(t,right)=>{
+      const on=my===t.abbr;
+      let cls='side'+(right?' r':'')+(on?' on':'');
+      if(on&&(fin||live)){ const o=t===g.away?g.home:g.away; const r=fin?(g.mine.result||''):(sc(t)>sc(o)?'W':sc(t)<sc(o)?'L':''); if(r==='W') cls+=' up'; else if(r==='L') cls+=' down'; }
+      if(fin&&!on&&g.winner&&g.winner!==t.abbr&&g.winner!=='TIE') cls+=' lost';
+      const badge=on&&mineLocked&&!show?'<i class="lkb">🔒</i>':'';
+      const logo=t.logo?`<img src="${esc(t.logo)}" alt="" loading="lazy">`:'';
+      const txt=`<span class="tn"><b>${esc(show?t.abbr:t.name)}</b><small>${show?'':esc(t.record||'')}</small></span>`;
+      const score=show?`<span class="ts">${esc(t.score)}</span>`:'';
+      const inner=right?(score+txt+logo):(logo+txt+score);
+      return `<button class="${cls}" ${open?`data-act="pick" data-g="${esc(g.id)}" data-p="${esc(t.abbr)}"`:'disabled'}>${badge}${inner}</button>`;
+    };
+    const tieOn=my==='TIE';
+    const mid=show?`<span class="at st">${fin?(g.winner==='TIE'?'Tie':'Final'):esc(g.detail||'Live')}</span>`
+      :`<button class="at${tieOn?' on':''}" ${open&&g.canTie?`data-act="pick" data-g="${esc(g.id)}" data-p="TIE"`:'disabled'} aria-label="${tieOn?'Tie picked':'Pick a tie'}">${tieOn?'Tie'+(mineLocked?' 🔒':''):'@'}</button>`;
+    // who picked what: only once your pick is locked or the game has started (picks stay hidden until then)
+    let who='';
+    const shown=shownPlayers().filter(p=>p.id!==s.me.id), all=g.all||{};
+    if(shown.length&&(mineLocked||locked)){
+      const by={}; let none=0;
+      shown.forEach(p=>{ const x=all[p.id]; if(!x||x.h||!x.p){ none++; return; } (by[x.p]=by[x.p]||[]).push(p); });
+      const parts=[g.away.abbr,g.home.abbr,'TIE','MISSED'].filter(k=>by[k]).map(k=>`<span class="wp"><em>${esc(k==='TIE'?'Tie':k==='MISSED'?'Missed':pickLabel(g,k))}</em>${by[k].map(p=>av(p.id,'xs',p.name)).join('')}</span>`);
+      if(none&&!locked) parts.push(`<span class="wp mutd">${none} still picking</span>`);
+      else if(none) parts.push(`<span class="wp mutd">${none} no pick</span>`);
+      if(parts.length) who=`<div class="who">${parts.join('')}</div>`;
+    }
+    const noPick=locked&&!my?'<div class="who mutd">You didn\'t pick this one.</div>':'';
+    let admin='';
+    if(g.admin){
+      const opts=[['', 'No pick'],[g.away.abbr,g.away.name],[g.home.abbr,g.home.name]];
+      if(g.canTie) opts.push(['TIE','Tie']);
+      opts.push(['MISSED','Missed (counts as loss)']);
+      const row=a=>`<div class="admrow"><span>${av(a.id,'sm',a.name)}${esc(a.name)}</span>
+          <select>${opts.map(o=>`<option value="${esc(o[0])}"${a.pick===o[0]?' selected':''}>${esc(o[1])}</option>`).join('')}</select>
+          <button data-act="adm" data-g="${esc(g.id)}" data-pl="${esc(a.id)}">Save</button></div>`;
+      admin=`<details class="adm"><summary>Admin override</summary>${g.admin.map(row).join('')}</details>`;
+    }
+    return `<div class="grow${g.saving?' saving':''}" id="g-${esc(g.id)}"><div class="gline">${side(g.away,false)}${mid}${side(g.home,true)}</div>${who}${noPick}${tbBox(g)}${admin}</div>`;
+  }
+
+  // ---------- Live scores: only while a game is being played and the app is open ----------
+  setInterval(()=>{
+    if(document.hidden||!state||pending||view==='stats') return;
+    const now=Date.now();
+    const live=(state.games||[]).some(g=>g.status==='in'||(g.status!=='final'&&now>=new Date(g.kickoff).getTime()&&now-new Date(g.kickoff).getTime()<5*36e5));
+    if(live) load(state.selected,false);
+  },60000);
 
   // ---------- Notifications (OneSignal) ----------
   const ONESIGNAL_APP_ID='e0fe6864-f2ca-4b41-8c87-00586a7634e4';

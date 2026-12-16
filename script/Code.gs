@@ -24,7 +24,7 @@
  * Put the app's address in AppURL on the Settings tab and showLinks will use it.
  */
 
-const SCRIPT_VERSION = '2.30.0';   // shown in the app (⚙). Use the same number in the deployment description.
+const SCRIPT_VERSION = '2.31.0';   // shown in the app (⚙). Use the same number in the deployment description.
 const TZ = 'America/New_York';
 const TABS = { SETTINGS: 'Settings', PLAYERS: 'Players', GAMES: 'Games', PICKS: 'Picks', RECORDS: 'Records', PREVIEW: 'Preview',
   TIEBREAK: 'Tiebreakers', GAMES_ARCH: 'Games Archive', PICKS_ARCH: 'Picks Archive' };
@@ -135,6 +135,26 @@ function refreshGames() {
   } finally {
     lock.releaseLock();
   }
+}
+
+/**
+ * Live scores while a game is being played: when someone has the app open, pull fresh scores from ESPN
+ * at most once every 90 seconds. The rest of the week this does nothing (the regular 30-minute refresh runs as before).
+ */
+function liveTick_() {
+  const cache = CacheService.getScriptCache();
+  if (cache.get('live_tick')) return;
+  const now = Date.now();
+  const live = readGames_().some(g => g.status === 'in' || (g.status !== 'final' && now >= g.kickoff.getTime() && now - g.kickoff.getTime() < 5 * 3600e3));
+  if (!live) { cache.put('live_tick', '1', 300); return; }   // no game on: check again in 5 minutes
+  cache.put('live_tick', '1', 90);
+  const lock = LockService.getScriptLock();
+  if (!lock.tryLock(1000)) return;
+  try {
+    const current = fetchScoreboard_();
+    if (current.length) upsertGames_(current);
+    gradeAndRecord_();
+  } finally { lock.releaseLock(); }
 }
 
 function installTriggers() {
@@ -414,6 +434,7 @@ function setAvatar_(key, playerId, value) {
 function getState(key, wk) {
   const me = playerForKey_(key);
   if (!me) { const w = pendingForKey_(key); if (w) return { waiting: w }; throw new Error('This link is no longer valid.'); }
+  try { liveTick_(); } catch (e) { Logger.log('Live scores: ' + e.message); }
   const roster = players_().filter(p => p.active && canSee_(me, p));
 
   const games = readGames_();
