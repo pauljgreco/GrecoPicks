@@ -943,7 +943,7 @@
     <details class="faq"><summary>How do I see someone's profile?</summary><div>Tap their name on the <b>Group</b> tab or in the <b>Stats</b> standings to see their groups, record and any 👑/💩. Tap <b>Hi, (your name)</b> at the top to see your own.</div></details>
     <details class="faq"><summary>Someone else wants to play?</summary><div><b>Settings → Invite a player</b>. Share your invite link with them (pick which of your groups if you're in more than one), or just send Paul their name. Either way Paul approves them before they're in, and you'll get a notification when they are.</div></details>
     <details class="faq"><summary>Share the standings 📸</summary><div>Tap <b>📸 Share</b> next to Standings on the Stats tab, or on the recap's final standings slide. It makes a picture with that week's records (👑 and 💩 included) and everyone's season record, for the group selected at the top, and opens your phone's share menu so you can text it or save it to your photos.</div></details>
-    <details class="faq"><summary>Locking in picks 🔒</summary><div>Tapping a team saves a <b>draft</b> (✏️) you can change. <b>Locking</b> makes it final (🔒) and shows you everyone else's picks for that game. Lock everything with the <b>🔒 Lock in all</b> button at the bottom, a whole time slot with its <b>Lock picks</b> button, or one game with its <b>🔒 Lock</b> button. Forgot to lock? Your draft still counts: it locks on its own at kickoff. Tap a time slot's header to collapse or expand it. ⬜ means not picked yet.</div></details>
+    <details class="faq"><summary>Locking in picks 🔒</summary><div>Tapping a team saves a <b>draft</b> (✏️) you can change. <b>Locking</b> makes it final (🔒). You'll see someone else's pick once you've both locked it, or when the game kicks off. Lock everything with the <b>🔒 Lock in all</b> button at the bottom, a whole time slot with its <b>Lock picks</b> button, or one game with its <b>🔒 Lock</b> button. Forgot to lock? Your draft still counts: it locks on its own at kickoff. Tap a time slot's header to collapse or expand it. ⬜ means not picked yet.</div></details>
     <details class="faq"><summary>What's the tiebreaker?</summary><div>The last game of each week has a <b>Tiebreaker</b> box: guess the total points scored. If two or more people tie for the week's 👑, the closest guess takes it. Guesses lock at that game's kickoff and everyone's show up then.</div></details>
     <details class="faq"><summary>Weekly recap?</summary><div>Once a week is final (usually after Monday night), the results notification opens it, and a <b>🗞️ recap</b> button sits at the top of Picks until the next week's first kickoff. It shows your week, the week's standings (ties share a spot, and everyone tied for best or worst gets the 👑 or 💩), the season standings, and anything notable: games only one person got, games nobody got, and how many everybody got. Past weeks' recaps are always there: pick the week in the menu at the top.</div></details>
     <details class="faq"><summary>Light or dark mode? Team colors?</summary><div><b>Settings → Appearance</b>: Auto (follows your phone), Light or Dark, plus <b>Team colors</b> for every NFL team and a bunch of Eagles looks (Midnight Green, Black, Silver, Kelly Green, Kelly White and the Frankford Yellow Jackets throwback). It's just for your phone.</div></details>
@@ -970,7 +970,7 @@
 
 <script>
   // ---------- Who is this? (key comes from the personal link, then is remembered) ----------
-  const APP_VERSION = '2.35.0';
+  const APP_VERSION = '2.36.0';
   const params = new URLSearchParams(location.search);
   const urlKey = (params.get('k') || '').toLowerCase();
   let KEY = '';
@@ -1327,7 +1327,7 @@
       const cells=players.map(p=>{
         const x=(g.all||{})[p.id], me=p.id===s.me.id?' me':'';
         if(!x) return `<td class="${me.trim()}"><span class="hid">${locked?'—':''}</span></td>`;
-        if(x.h) return `<td class="${me.trim()}"><span class="hid" title="${x.l?'Locked in':'Still picking'}">${x.l?'🔒':'✏️'}</span></td>`;
+        if(x.h) return `<td class="${me.trim()}"><span class="hid" title="${x.l?'Locked in':'Picked, not locked yet'}">${x.l?'🔒':'✏️'}</span></td>`;
         const cls=(x.r==='W'?'cw':x.r==='L'?'cl':'')+me;
         const t=x.p===g.away.abbr?g.away:x.p===g.home.abbr?g.home:null;
         const body=t?`${t.logo?`<img src="${esc(t.logo)}" alt="" loading="lazy">`:''}<small>${esc(t.abbr)}</small>`:`<small>${x.p==='TIE'?'Tie':x.p==='MISSED'?'Missed':esc(x.p)}</small>`;
@@ -1336,7 +1336,7 @@
       return `<tr><td class="g"><b>${esc(g.away.abbr)} @ ${esc(g.home.abbr)}</b><span>${sub}</span></td>${cells}</tr>`;
     }).join('');
     return groupBar()+`<div class="gridwrap"><table class="grid"><thead><tr><th class="g">Game</th>${head}</tr></thead><tbody>${rows}</tbody></table></div>
-      <div class="note">Records shown are for the week picked at the top. ✓ means picked but hidden until you make your pick on that game (or it kicks off).</div>`;
+      <div class="note">Records shown are for the week picked at the top. ✏️ = picked, not locked yet. 🔒 = locked in. You'll see someone's pick once you've both locked it, or when the game kicks off.</div>`;
   }
 
   // ---------- Stats tab ----------
@@ -2262,7 +2262,7 @@
       const picked=shown.filter(p=>all[p.id]);
       if(!mineLocked && !locked){
         const lk=picked.filter(p=>all[p.id].l).length, drafting=picked.length-lk, none=shown.length-picked.length;
-        grp=[lk?`🔒 ${lk} locked in`:'', drafting?`✏️ ${drafting} still picking`:'', none?`⬜ ${none} not picked`:''].filter(Boolean).join(' · ')+`<br><small>${g.mine?'Lock your pick to see theirs.':'Pick and lock to see theirs.'}</small>`;
+        grp=[lk?`🔒 ${lk} locked in`:'', drafting?`✏️ ${drafting} picked, not locked`:'', none?`⬜ ${none} not picked`:''].filter(Boolean).join(' · ')+`<br><small>${g.mine?'Lock your pick to see theirs.':'Pick and lock to see theirs.'}</small>`;
       } else {
         const by={};
         picked.forEach(p=>{ const x=all[p.id]; if(x.h) return; (by[x.p]=by[x.p]||[]).push({id:p.id,name:p.name,result:x.r,override:x.o}); });
