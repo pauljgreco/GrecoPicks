@@ -115,3 +115,4 @@ After every change that goes live, update in the same session:
 - PROGRESS.md (a new entry at the top for the version, using its template; skip doc-only changes)
 - ARCHITECTURE.md (if files, data, routes or services changed)
 - this file (if a rule changed), plus the handoff doc linked in STATUS.md.
+CONTEXT_PACK.md (all notes in one file) rebuilds itself on GitHub when any note changes; never edit it by hand.

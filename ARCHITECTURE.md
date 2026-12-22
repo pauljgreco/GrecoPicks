@@ -19,8 +19,11 @@ script/README.md        Backend notes.
   deploy-script.yml     On push to main touching script/Code.gs: clasp pull → replace Code.js →
                         clasp push --force → clasp deploy to the SAME deployment (same /exec URL).
   version-check.yml     Fails if APP_VERSION and SCRIPT_VERSION differ.
+  context-pack.yml      Rebuilds CONTEXT_PACK.md when a project note changes
+                        (script: .github/scripts/build_context_pack.py).
 CLAUDE.md / AGENTS.md   Rules and start-here notes for AI assistants.
-ARCHITECTURE.md, STATUS.md, DECISIONS.md   These project notes.
+ARCHITECTURE.md, STATUS.md, DECISIONS.md, PROGRESS.md   These project notes.
+CONTEXT_PACK.md         All notes in one file (built automatically; don't edit).
 ```
 
 Pushing to `main` deploys everything: GitHub Pages serves the app; the Action deploys the script

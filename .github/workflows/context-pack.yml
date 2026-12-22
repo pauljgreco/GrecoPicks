@@ -1,0 +1,25 @@
+name: Context pack
+# Rebuilds CONTEXT_PACK.md (all project notes in one file) whenever a note changes.
+on:
+  push:
+    branches: [main]
+    paths: ['AGENTS.md', 'CLAUDE.md', 'ARCHITECTURE.md', 'STATUS.md', 'DECISIONS.md', 'PROGRESS.md',
+            '.github/scripts/build_context_pack.py', '.github/workflows/context-pack.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - run: python3 .github/scripts/build_context_pack.py
+      - name: Commit if it changed
+        run: |
+          if git diff --quiet -- CONTEXT_PACK.md && git ls-files --error-unmatch CONTEXT_PACK.md >/dev/null 2>&1; then echo "No change"; exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898732+github-actions[bot]@users.noreply.github.com"
+          git add CONTEXT_PACK.md
+          git commit -m "Context pack: rebuilt from the project notes"
+          git push
