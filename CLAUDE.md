@@ -1,5 +1,12 @@
 # Greco Picks — Project Rules
 
+Greco Picks is a weekly NFL straight-up pick'em for Paul's family and friends. It's a phone app
+(installable web app on GitHub Pages) backed by a Google Sheet and Apps Script, built so a small
+group can pick winners, see standings and keep every season's history with no upkeep.
+
+**Read these too before changing anything:** ARCHITECTURE.md (how it fits together),
+STATUS.md (where things stand), DECISIONS.md (what was chosen or ruled out, and why).
+
 ## About me
 - I'm Paul. I have zero coding experience — I build this by describing what I want.
 - Explain things in plain English. No jargon without a one-line explanation.
@@ -75,6 +82,34 @@
 - If a decision gets made during a session that future sessions need to know,
   add it to this file before we finish.
 
-## Project structure
-<!-- First Claude Code session: read the code and fill this section in
-     (main files, what each does, where the backend lives, how deploys happen). -->
+## Tech stack
+- App: one file, `index.html` (plain HTML/CSS/JavaScript, no framework, no build step).
+  `sw.js` = service worker (offline cache + OneSignal). `config.js` = backend address.
+- Backend: Google Apps Script (`script/Code.gs`, JavaScript V8) bound to the "Greco Picks" Google Sheet.
+- Data: the Google Sheet tabs (see ARCHITECTURE.md). Script properties for small settings.
+- Push: OneSignal Web Push SDK v16. Scores/schedule: ESPN's public scoreboard feed.
+- Deploys: GitHub Actions (clasp 2.4.2) + GitHub Pages. Font: Inter (self-hosted).
+
+## Coding standards
+- Keep it one app file and one script file; no new frameworks, libraries or build tools.
+- Match the existing style: short helper functions, server helpers end in `_`, app storage
+  keys start with `nflpicks_`, CSS uses the existing variables (--accent, --ink, --muted, …).
+- New Sheet columns go at the END of a tab only (code writes some columns by number).
+- Every change bumps APP_VERSION and SCRIPT_VERSION together: patch for fixes/wording
+  (2.36.1), minor for features (2.37.0). Keep the line format `APP_VERSION = 'x.y.z'`.
+- Preview on a branch with phone-size screenshots (light + dark when it's visual) before main.
+
+## Hard constraints (never)
+- Never merge to main / go live without Paul saying so ("live", "go live", "yes" to going live).
+- Never send notifications on Paul's behalf, and never add new notification types without asking.
+- Never paste or commit secrets: OneSignal REST key, CLASPRC_JSON, anyone's player key or link.
+- Never delete or rewrite pick history, records, tiebreakers, props or champs.
+- Never change a game rule above without asking.
+- No betting lines or spreads anywhere.
+
+## Keep the project notes current
+After every change that goes live, update in the same session:
+- STATUS.md (what's working, current task, known bugs, next steps)
+- DECISIONS.md (any choice Paul made or ruled out, with the why)
+- ARCHITECTURE.md (if files, data, routes or services changed)
+- this file (if a rule changed), plus the handoff doc linked in STATUS.md.
