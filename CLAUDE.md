@@ -5,7 +5,8 @@ Greco Picks is a weekly NFL straight-up pick'em for Paul's family and friends. I
 group can pick winners, see standings and keep every season's history with no upkeep.
 
 **Read these too before changing anything:** ARCHITECTURE.md (how it fits together),
-STATUS.md (where things stand), DECISIONS.md (what was chosen or ruled out, and why).
+STATUS.md (where things stand), DECISIONS.md (what was chosen or ruled out, and why),
+PROGRESS.md (what changed in each version).
 
 ## About me
 - I'm Paul. I have zero coding experience — I build this by describing what I want.
@@ -111,5 +112,6 @@ STATUS.md (where things stand), DECISIONS.md (what was chosen or ruled out, and 
 After every change that goes live, update in the same session:
 - STATUS.md (what's working, current task, known bugs, next steps)
 - DECISIONS.md (any choice Paul made or ruled out, with the why)
+- PROGRESS.md (a new entry at the top for the version, using its template; skip doc-only changes)
 - ARCHITECTURE.md (if files, data, routes or services changed)
 - this file (if a rule changed), plus the handoff doc linked in STATUS.md.
