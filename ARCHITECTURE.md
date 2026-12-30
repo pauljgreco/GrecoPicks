@@ -72,7 +72,7 @@ The script creates missing tabs itself. **Columns are written by number — add 
 | Games Archive / Picks Archive | Prior seasons, moved each summer (still read by Stats) |
 | Preview / Reactions | Dry-run output / unused |
 
-Script properties: SHEET_ID, CURRENT_WEEK (season\|type\|week), LAST_NEW_WEEK, NOTIFIED (sent-push
+Script properties: SEEDS_<season> / SEEDS_TRY_<season> (playoff seeds), SHEET_ID, CURRENT_WEEK (season\|type\|week), LAST_NEW_WEEK, NOTIFIED (sent-push
 keys, de-dupes), ARCHIVED_YEAR, MILESTONES, CHAMPS_<season>, SB_CONF_/SB_AUTO_/SB_ROSTER_<season>.
 
 ## Server routes (`?api=`)

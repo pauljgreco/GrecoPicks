@@ -31,6 +31,20 @@ scripts (for example, the readability checker or a logic test of a server functi
 
 ---
 
+## 2.37.0 — Dec 30, 2026
+- Changed: "one game at a time" picking for the playoffs. Switches on by itself when a playoff week is
+  the current week (same moment as the new-week push). First open: popup "Let's try it" (no skip);
+  quitting early re-asks, up to 3 times, the 3rd with "Don't ask me again". After finishing once:
+  "How'd you like it?" keep / back to the list. Settings → Picking style; "Make your … picks" button
+  on Picks. No tie button in the playoffs (games can't tie). Seeds on cards when ESPN has them.
+- Touched: index.html (flow*, #flowSheet, #flowAsk, Settings pstyle page, CTA in slotsView);
+  Code.gs (seed collection in parseGames_, updateSeeds_ / seedsFromStandings_ / seedOf_,
+  seed on away/home in gameView_). Script properties SEEDS_<season>, SEEDS_TRY_<season>.
+- Tests: fake-server run of the whole flow (6 games, lock, keep-it, 3 re-asks then stop, Settings,
+  CTA, regular season shows nothing); seed paths (game data, standings, none, ESPN down).
+- Notes: couldn't confirm ESPN puts seeds on games — verify on real Wild Card data. localStorage:
+  nflpicks_pstyle, nflpicks_flowtried, nflpicks_flowpop, nflpicks_flowstop.
+
 ## 2.36.1 — Dec 30, 2026
 - Changed: tiebreaker −/+ saves on its own (no Save button; a refresh can't undo the number);
   −/+ counts from the 45 shown in an empty box. No tiebreaker in Wild Card–Conference weeks.

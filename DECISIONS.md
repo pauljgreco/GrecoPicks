@@ -40,6 +40,11 @@ Newest first within each section.
 - **Anything that can't be undone, or notifies everyone, asks Paul to confirm.**
 
 ## Look and feel
+- **One game at a time is playoffs-only for now (2.37.0),** a trial: everyone tries it once, then keeps
+  it or goes back to the list. Popup asks at most 3 times. Decide after the playoffs whether to keep it
+  for the regular season.
+- **Seeds come only from ESPN (games, then standings); otherwise records only.** No new outside service
+  for one label, and nothing breaks if seeds are missing.
 - **✏️ stays as the "picked, not locked yet" icon (2.36.0);** Paul chose fixing the wording over
   switching to ✓, so the icon matches everywhere.
 - **Picked team box: 30% team-color tint + thick outline (2.34.0),** chosen over a solid fill:
