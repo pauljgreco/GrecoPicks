@@ -127,6 +127,7 @@ function refreshGames() {
       upsertGames_(fetchScoreboard_(season, type, week));
     });
     try { openNextWeekEarly_(); } catch (e) { Logger.log('Next week not loaded yet: ' + e.message); }
+    updateSeeds_();
     gradeAndRecord_();
     try { sbTick_(); } catch (e) { Logger.log('Super Bowl props: ' + e.message); }
     try { storeChamps_(); } catch (e) { Logger.log('Champs: ' + e.message); }
@@ -509,8 +510,8 @@ function gameView_(g, me, picks, now, roster) {
     canTie: g.seasonType === 2,
     locked: locked,
     frozen: false,
-    away: { name: g.away, abbr: g.awayAbbr, logo: g.awayLogo, score: g.awayScore, record: g.awayRecord },
-    home: { name: g.home, abbr: g.homeAbbr, logo: g.homeLogo, score: g.homeScore, record: g.homeRecord },
+    away: { name: g.away, abbr: g.awayAbbr, logo: g.awayLogo, score: g.awayScore, record: g.awayRecord, seed: g.seasonType === 3 ? seedOf_(g.season, g.awayAbbr) : null },
+    home: { name: g.home, abbr: g.homeAbbr, logo: g.homeLogo, score: g.homeScore, record: g.homeRecord, seed: g.seasonType === 3 ? seedOf_(g.season, g.homeAbbr) : null },
     mine: mine ? { pick: mine.pick, result: mine.result, override: mine.override, locked: !!mine.locked || locked } : null,
     othersPicked: othersPicked,
     othersTotal: others.length,
@@ -741,6 +742,57 @@ function testFeeds() {
   });
 }
 
+// ---------- Playoff seeds (2.37.0) ----------
+// Shown on the one-game-at-a-time cards as "#5 seed · 11-6". Found in ESPN's game data first, then ESPN's
+// standings. If neither has them, the cards just show records — nothing else depends on seeds.
+// Stored in script property SEEDS_<season> as {"PHI":4,...}.
+const SEEN_SEEDS_ = {};
+let SEEDS_MEM_ = {};
+function seedOf_(season, abbr) {
+  if (!(season in SEEDS_MEM_)) { try { SEEDS_MEM_[season] = JSON.parse(PropertiesService.getScriptProperties().getProperty('SEEDS_' + season) || '{}'); } catch (e) { SEEDS_MEM_[season] = {}; } }
+  const v = SEEDS_MEM_[season][abbr]; return v >= 1 && v <= 7 ? v : null;
+}
+function saveSeeds_(season, add) {
+  if (!add || !Object.keys(add).length) return;
+  const props = PropertiesService.getScriptProperties(), key = 'SEEDS_' + season;
+  let cur = {}; try { cur = JSON.parse(props.getProperty(key) || '{}'); } catch (e) {}
+  Object.keys(add).forEach(k => { cur[k] = add[k]; });
+  props.setProperty(key, JSON.stringify(cur)); delete SEEDS_MEM_[season];
+}
+/** Runs with each refresh during the playoffs: keeps what ESPN's games said, and asks ESPN's standings
+ *  (at most every 6 hours) when a playoff team is still missing a seed. Never throws. */
+function updateSeeds_() {
+  try {
+    Object.keys(SEEN_SEEDS_).forEach(yr => saveSeeds_(yr, SEEN_SEEDS_[yr]));
+    const cw = String(PropertiesService.getScriptProperties().getProperty('CURRENT_WEEK') || '').split('|');
+    if (cw[1] !== '3') return;
+    const season = cw[0], games = readGames_().filter(g => weekKey_(g) === cw.join('|'));
+    const missing = games.some(g => !seedOf_(season, g.awayAbbr) || !seedOf_(season, g.homeAbbr));
+    if (!missing) return;
+    const props = PropertiesService.getScriptProperties(), tk = 'SEEDS_TRY_' + season, last = Number(props.getProperty(tk) || 0);
+    if (Date.now() - last < 6 * 3600e3) return;
+    props.setProperty(tk, String(Date.now()));
+    const r = UrlFetchApp.fetch('https://site.api.espn.com/apis/v2/sports/football/nfl/standings?season=' + season, FETCH_OPTS);
+    if (r.getResponseCode() !== 200) return;
+    saveSeeds_(season, seedsFromStandings_(JSON.parse(r.getContentText())));
+  } catch (e) { Logger.log('Seeds skipped: ' + e.message); }
+}
+/** Finds {team abbreviation: playoff seed} anywhere in ESPN's standings answer. */
+function seedsFromStandings_(data) {
+  const out = {};
+  const walk = o => {
+    if (!o || typeof o !== 'object') return;
+    if (Array.isArray(o)) { o.forEach(walk); return; }
+    if (o.team && o.team.abbreviation && Array.isArray(o.stats)) {
+      const st = o.stats.find(x => /^playoffseed$/i.test(String(x.name || x.type || '')));
+      const v = st ? Number(st.value) : 0;
+      if (v >= 1 && v <= 7) out[o.team.abbreviation] = v;
+    }
+    Object.keys(o).forEach(k => { if (k !== 'team') walk(o[k]); });
+  };
+  walk(data); return out;
+}
+
 function parseGames_(data) {
   const out = [];
   (data.events || []).forEach(ev => {
@@ -756,6 +808,11 @@ function parseGames_(data) {
     // skip playoff games whose teams aren't decided yet (ESPN lists them as TBD placeholders)
     const tbd = t => !t.abbreviation || /^TBD$/i.test(t.abbreviation) || /TBD|winner|seed/i.test(String(t.displayName || ''));
     if (tbd(home.team) || tbd(away.team)) return;
+    // Playoff seeds, if ESPN puts them on the game (1–7 only; anything else is ignored).
+    if (seasonType === 3) {
+      const yr = Number((ev.season && ev.season.year) || (data.season && data.season.year));
+      [home, away].forEach(c => { const v = Number(c.seed || (c.curatedRank && c.curatedRank.current) || 0); if (v >= 1 && v <= 7) (SEEN_SEEDS_[yr] = SEEN_SEEDS_[yr] || {})[c.team.abbreviation] = v; });
+    }
 
     const st = ((comp.status || ev.status || {}).type) || {};
     const completed = !!st.completed;

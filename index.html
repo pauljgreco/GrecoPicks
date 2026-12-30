@@ -1210,7 +1210,7 @@
     if(flow.i<n){
       const g=state.games.find(x=>x.id===flow.ids[flow.i]); if(!g){ flow.i=n; return flowDraw(); }
       const mp=g.mine&&g.mine.pick;
-      const team=t=>`<button class="fl-team${mp===t.abbr?' on':mp?' off':''}" data-fp="${esc(t.abbr)}">${t.logo?`<img src="${esc(t.logo)}" alt="">`:''}<div class="bn">${esc(t.name)}</div><div class="bs">${esc(t.record||'')}</div>${mp===t.abbr?'<div class="chk">✓ Your pick</div>':''}</button>`;
+      const team=t=>`<button class="fl-team${mp===t.abbr?' on':mp?' off':''}" data-fp="${esc(t.abbr)}">${t.logo?`<img src="${esc(t.logo)}" alt="">`:''}<div class="bn">${esc(t.name)}</div><div class="bs">${t.seed?'#'+esc(t.seed)+' seed'+(t.record?' · ':''):''}${esc(t.record||'')}</div>${mp===t.abbr?'<div class="chk">✓ Your pick</div>':''}</button>`;
       el.innerHTML=`<div class="fl-top">${flow.i?'<button data-flow="back">‹ Back</button>':'<span></span>'}<span>Game ${flow.i+1} of ${n}</span><button class="x" data-flow="close" aria-label="Close">✕</button></div>
         <div class="fl-dots">${dots}</div><div class="fl-when">${flowWhen(g)}</div>
         ${team(g.away)}
