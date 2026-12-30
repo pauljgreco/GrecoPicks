@@ -1558,7 +1558,7 @@
   }
   document.getElementById('main').addEventListener('click',e=>{
     const st=e.target.closest('[data-tbstep]');
-    if(st){ const inp=st.parentNode.querySelector('input'); const cur=inp.value===''?44:Number(inp.value); tbSoon(Math.max(0,Math.min(200,cur+Number(st.dataset.tbstep)))); return; }
+    if(st){ const inp=st.parentNode.querySelector('input'); const cur=inp.value===''?45:Number(inp.value); tbSoon(Math.max(0,Math.min(200,cur+Number(st.dataset.tbstep)))); return; }
   });
   // Typing a number saves when you leave the box (or press Done/Enter).
   document.getElementById('main').addEventListener('change',e=>{
@@ -3605,7 +3605,7 @@
   document.getElementById('tbClose').addEventListener('click',()=>{ tbs.classList.remove('on'); tbPendingLock=null; toast('Not locked yet. Add your tiebreaker to lock that game.'); });
   tbs.addEventListener('click',e=>{
     if(e.target===tbs){ tbs.classList.remove('on'); tbPendingLock=null; return; }
-    const st=e.target.closest('[data-tbstep]'); if(st){ const inp=document.getElementById('tbIn2'); const cur=inp.value===''?44:Number(inp.value); inp.value=Math.max(0,Math.min(200,cur+Number(st.dataset.tbstep))); return; }
+    const st=e.target.closest('[data-tbstep]'); if(st){ const inp=document.getElementById('tbIn2'); const cur=inp.value===''?45:Number(inp.value); inp.value=Math.max(0,Math.min(200,cur+Number(st.dataset.tbstep))); return; }
     const b=e.target.closest('[data-tbsave]'); if(!b) return;
     const v=document.getElementById('tbIn2').value; if(v===''){ toast('Type a number first.'); return; }
     const pend=tbPendingLock; tbs.classList.remove('on');
