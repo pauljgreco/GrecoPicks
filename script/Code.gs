@@ -24,7 +24,7 @@
  * Put the app's address in AppURL on the Settings tab and showLinks will use it.
  */
 
-const SCRIPT_VERSION = '2.36.0';   // shown in the app (⚙). Use the same number in the deployment description.
+const SCRIPT_VERSION = '2.36.1';   // shown in the app (⚙). Use the same number in the deployment description.
 const TZ = 'America/New_York';
 const TABS = { SETTINGS: 'Settings', PLAYERS: 'Players', GAMES: 'Games', PICKS: 'Picks', RECORDS: 'Records', PREVIEW: 'Preview',
   TIEBREAK: 'Tiebreakers', GAMES_ARCH: 'Games Archive', PICKS_ARCH: 'Picks Archive' };
@@ -478,6 +478,7 @@ function getState(key, wk) {
     crown: crown_(games, picks.vals, roster),
     crowns: crowns_(games, picks.vals, roster, groups, me.isAdmin),
     tiebreak: tiebreakView_(weekGames, sel, me, roster, now),
+    tbWeekly: tbWeekly_(sel),
     champs: champs_(games, picks.vals, roster, groups, me.isAdmin),
     reign: reignView_(games, groups, me.isAdmin),
     props: propsView_(games, me, roster, now),
@@ -1776,7 +1777,7 @@ function crown_(games, pickVals, roster) {
   if (!top) return null;
   let winners = w.filter(x => x.wins === top);
   let tb = null;
-  if (winners.length > 1) {
+  if (winners.length > 1 && tbOn_(done[0])) {
     // Monday-night tiebreaker: closest guess at the week's last game's total points takes the crown.
     const wkGames = byWeek[done[0]].slice().sort((a, b) => b.kickoff - a.kickoff || b.id.localeCompare(a.id));
     const last = wkGames[0];
@@ -1815,6 +1816,16 @@ function readTiebreaks_() {
   return o;
 }
 
+/** Total-points tiebreaker: regular season through 2026 only, plus the Super Bowl (its final-score guess).
+ *  No tiebreaker in Wild Card / Divisional / Conference weeks, and none from the 2027 season on:
+ *  ties for the week's 👑 are shared (Paul's call, Dec 30 2026). */
+function tbOn_(wk) {
+  const p = String(wk).split('|').map(Number);
+  return (p[1] === 2 && p[0] <= 2026) || (p[1] === 3 && p[2] === 5);
+}
+/** Regular-season weekly tiebreaker only (for Help wording). */
+function tbWeekly_(wk) { const p = String(wk).split('|').map(Number); return p[1] === 2 && p[0] <= 2026; }
+
 function tieGame_(weekGames) {
   return weekGames.slice().sort((a, b) => b.kickoff - a.kickoff || b.id.localeCompare(a.id))[0] || null;
 }
@@ -1822,7 +1833,7 @@ function tieGame_(weekGames) {
 /** The selected week's tiebreaker: your guess, and everyone's once that game kicks off. */
 function tiebreakView_(weekGames, wk, me, roster, now) {
   const g = tieGame_(weekGames);
-  if (!g) return null;
+  if (!g || !tbOn_(wk)) return null;
   const tb = readTiebreaks_();
   const locked = now >= g.kickoff.getTime();
   const mine = tb[wk + '|' + me.id];
@@ -2095,7 +2106,7 @@ function notifications_(nowMs) {
     const ws = windows[t];
     const day = dayOf(new Date(Number(t)));
     const when = fmtTime_(new Date(Number(t)));
-    const tbG = ws.find(g => tieGame_(games.filter(x => weekKey_(x) === weekKey_(g))) === g);
+    const tbG = ws.find(g => tieGame_(games.filter(x => weekKey_(x) === weekKey_(g))) === g && tbOn_(weekKey_(g)));
     const tbAll = tbG ? readTiebreaks_() : {};
     const isSb = tbG && tbG.seasonType === 3 && tbG.week === 5;
     const sbProps = isSb ? readProps_(tbG.season) : {};
