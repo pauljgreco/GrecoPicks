@@ -18,6 +18,9 @@ Newest first within each section.
 - **Keep every season's data forever;** old seasons move to archive tabs, never deleted.
 
 ## Game rules
+- **Tiebreaker only in the 2026 regular season (2.36.1).** It can't matter in Wild Card–Conference
+  weeks (no weekly crowns), and Paul wants it simple from 2027: tied for the week = everyone gets 👑.
+  The Tie pick option stays.
 - **Straight-up winners only; no spreads or betting lines anywhere.** It's a family game.
 - **Unlocked picks stay private until that person locks or kickoff (2.35.0).** An unlocked pick
   is a draft they might change; Paul's dad didn't want his drafts visible.

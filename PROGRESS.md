@@ -31,6 +31,18 @@ scripts (for example, the readability checker or a logic test of a server functi
 
 ---
 
+## 2.36.1 — Dec 30, 2026
+- Changed: tiebreaker −/+ saves on its own (no Save button; a refresh can't undo the number);
+  −/+ counts from the 45 shown in an empty box. No tiebreaker in Wild Card–Conference weeks.
+  From 2027, ties for the week's 👑 are shared. Help answer changes on its own when it's off.
+- Touched: Code.gs (`tbOn_`, `tbWeekly_`, `tiebreakView_`, `crown_`, reminders, `tbWeekly` in state);
+  index.html (`tbSoon`, `saveTb`, `tbInput`, Help `faqTb`/`faqTbOff`, Getting started list).
+- Tests: logic test of `tbOn_` and `crown_` (2026 decided vs 2027 shared); fake-server test of the
+  box: 5 fast taps + a forced refresh → shows 50, saved once.
+- Notes: the old −/+ only changed the screen until Save, and any refresh reset it — that was the
+  "glitchy" feel. Sheet check (Wks 7–17): 5 ties for first, tiebreaker decided 4 (2 by real guesses).
+  When testing with a fake server, block the service worker or it reloads the page mid-test.
+
 ## 2.36.0 — Dec 22, 2026
 - Changed: ✏️ now clearly means "picked, not locked yet" (Group table note and tooltip, the line
   under each game, Help). Paul kept the pencil instead of switching to ✓.

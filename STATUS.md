@@ -1,6 +1,6 @@
 # Greco Picks — Status
 
-_Last updated: Dec 22, 2026 · Live version: 2.36.0 (app and script)_
+_Last updated: Dec 30, 2026 · Live version: 2.36.1 (app and script)_
 
 Longer history: the handoff doc at https://claude.ai/artifact/94YEva29Nwh7P7NXHV6jyB
 
@@ -22,8 +22,13 @@ Longer history: the handoff doc at https://claude.ai/artifact/94YEva29Nwh7P7NXHV
   readable; saved team logos so they don't blank on refresh.
 
 ## Current task
-- None in progress. Last shipped: 2.36.0, clearer wording for ✏️ (picked, not locked).
-- Just added these project notes (AGENTS.md, ARCHITECTURE.md, STATUS.md, DECISIONS.md).
+- Building "one game at a time" picking (target 2.37.0), live before Week 18 ends but switched off
+  until Wild Card week is the current week (same moment as the new-week push). Mockup approved:
+  first-open popup ("Let's try it"), one card per game, summary with Lock them in / Leave them
+  unlocked, then "How'd you like it?" Keep the new way / Go back to the list; Settings → Picking style.
+  The ✕ stays; quitting early shows the popup again (max 2 more times, the last with "Don't ask me
+  again" — wording to confirm). No tiebreaker card in the playoffs. Check ESPN gives seeds first.
+- Last shipped: 2.36.1 tiebreaker fix.
 
 ## Known bugs and open issues
 - None open in the app.

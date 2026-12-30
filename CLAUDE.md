@@ -33,6 +33,9 @@ PROGRESS.md (what changed in each version).
   (this season: weeks won, wins when picks differed, picked the same; playoffs separate).
   It never changes records, the leaderboard, crowns or poops.
 - Leaderboard for everyone.
+- Tiebreaker (total-points guess on the week's last game): regular season 2026 only. None in
+  Wild Card–Conference weeks; from the 2027 season, people tied for the week's 👑 all get it.
+  The Super Bowl keeps its props + final-score guess. The Tie pick option stays.
 
 ## Players and groups
 - Players are tagged into groups. One group is "Greco" (never "Greco's").
