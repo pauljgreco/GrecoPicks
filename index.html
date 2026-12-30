@@ -321,6 +321,45 @@
   #sbaSheet,#propSheet{position:fixed;inset:0;z-index:32;background:rgba(0,0,0,.45);display:none;align-items:flex-end;justify-content:center}
   #propSheet{z-index:33}
   #sbaSheet.on,#propSheet.on{display:flex}
+
+  /* One game at a time (2.37.0): playoffs-only picking flow */
+  #flowSheet{position:fixed;inset:0;z-index:45;background:var(--bg);display:none;overflow:auto}
+  #flowSheet.on{display:block}
+  .fl{max-width:560px;margin:0 auto;padding:calc(14px + env(safe-area-inset-top)) 18px calc(28px + env(safe-area-inset-bottom));min-height:100%;display:flex;flex-direction:column}
+  .fl-top{display:flex;justify-content:space-between;align-items:center;font-size:16px;font-weight:700;min-height:34px}
+  .fl-top button{background:none;border:0;font:inherit;color:var(--accent-ink,var(--accent));cursor:pointer;padding:6px 0}
+  .fl-top .x{color:var(--muted);font-size:20px}
+  .fl-dots{display:flex;gap:6px;justify-content:center;margin:12px 0}
+  .fl-dots i{flex:0 1 28px;height:5px;border-radius:9px;background:var(--line)}
+  .fl-dots i.d{background:var(--accent)}.fl-dots i.c{background:color-mix(in srgb,var(--accent) 45%,var(--line))}
+  .fl-when{text-align:center;font-size:13px;font-weight:700;color:var(--muted);letter-spacing:.04em;text-transform:uppercase;margin:4px 0 14px}
+  .fl-team{width:100%;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;display:flex;flex-direction:column;align-items:center;gap:4px;position:relative;font:inherit;color:var(--ink);min-height:200px;justify-content:center;box-shadow:0 1px 3px rgba(16,24,40,.08);cursor:pointer}
+  .fl-team img{width:84px;height:84px;object-fit:contain;background:#fff;border-radius:50%;padding:6px}
+  .fl-team .bn{font-size:22px;font-weight:800;margin-top:8px}.fl-team .bs{font-size:14px;color:var(--muted)}
+  .fl-team.on{background:color-mix(in srgb,var(--accent) 30%,var(--card));border:2.5px solid var(--accent)}
+  .fl-team.off::after{content:'';position:absolute;inset:0;background:rgba(120,120,130,.35);border-radius:18px;pointer-events:none}
+  .fl-team .chk{position:absolute;top:12px;right:14px;font-size:13px;font-weight:700;color:var(--accent-ink,var(--accent));background:var(--card);padding:3px 9px;border-radius:99px}
+  .fl-at{text-align:center;font-size:22px;font-weight:800;color:var(--muted);margin:10px 0;background:none;border:0;width:100%;font-family:inherit}
+  .fl-at small{display:block;font-size:11px;font-weight:400}
+  .fl-at.on{color:var(--accent-ink,var(--accent))}
+  .fl-hint{text-align:center;color:var(--muted);font-size:14px;margin-top:16px}
+  .fl h2{font-size:22px;font-weight:800;margin:16px 0 10px}
+  .fl-row{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:9px 12px;margin-bottom:7px}
+  .fl-row img{width:30px;height:30px;object-fit:contain}
+  .fl-row b{font-size:16px;display:block}.fl-row small{font-size:13px;color:var(--muted)}
+  .fl-row button{margin-left:auto;background:none;border:0;color:var(--accent-ink,var(--accent));font:700 13px Inter,sans-serif;cursor:pointer}
+  .fl-fine{font-size:13px;color:var(--muted);text-align:center;margin-top:12px;line-height:1.4}
+  #flowAsk{position:fixed;inset:0;z-index:46;background:rgba(0,0,0,.5);display:none;align-items:flex-end;justify-content:center}
+  #flowAsk.on{display:flex}
+  #flowAsk .sheet{text-align:center}
+  #flowAsk .em{font-size:44px}#flowAsk h2{margin:8px 0}#flowAsk p{color:var(--muted);line-height:1.4;margin:0 0 14px}
+  #flowAsk .nbtn{margin-top:10px}
+  .linkbtn{background:none;border:0;color:var(--muted);font:14px Inter,sans-serif;text-decoration:underline;margin-top:14px;cursor:pointer}
+  .fcta{display:flex;justify-content:space-between;align-items:center;width:100%;margin:0 0 12px;background:var(--accent);color:var(--on-accent,#fff);border:0;border-radius:14px;padding:14px 16px;text-align:left;font:inherit;cursor:pointer}
+  .fcta b{font-size:16px;display:block}.fcta small{font-size:13px;opacity:.85}.fcta span:last-child{font-size:26px}
+  .popt{display:block;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:8px;position:relative;font:inherit;color:var(--ink);cursor:pointer}
+  .popt.on{border:2.5px solid var(--accent)}.popt b{display:block;font-size:16px}.popt small{font-size:13px;color:var(--muted)}
+  .popt.on::after{content:'✓';position:absolute;right:14px;top:14px;color:var(--accent-ink,var(--accent));font-weight:800}
   #confSheet{position:fixed;inset:0;z-index:40;background:rgba(0,0,0,.5);display:none;align-items:flex-end;justify-content:center}
   #confSheet.on{display:flex}
   #cfYes.danger{background:#dc2626;border-color:#dc2626;color:#fff}
@@ -709,6 +748,9 @@
         <button class="srow" data-go="look"><span class="si">🌓</span><span class="st">Light / dark</span><span class="sv" id="svTheme"></span><span class="chev">›</span></button>
         <button class="srow" data-go="colors"><span class="si">🎨</span><span class="st">Team colors</span><span class="sv" id="svTeam"></span><span class="chev">›</span></button>
       </div>
+      <div class="sgrp" id="pstyleGrp" hidden><div class="sgh">Picks</div>
+        <button class="srow" data-go="pstyle"><span class="si">🃏</span><span class="st">Picking style</span><span class="sv" id="svPstyle"></span><span class="chev">›</span></button>
+      </div>
       <div class="sgrp"><div class="sgh">Alerts</div>
         <button class="srow" data-go="notifs"><span class="si">🔔</span><span class="st">Notifications</span><span class="sv" id="svNotif"></span><span class="chev">›</span></button>
         <button class="srow" data-go="install" id="installRow" hidden><span class="si">📲</span><span class="st">Add to home screen</span><span class="sv"></span><span class="chev">›</span></button>
@@ -724,6 +766,12 @@
       <p id="ver" style="text-align:center;color:var(--muted);font-size:13px;margin:18px 0 4px"></p>
     </div>
     <!-- sub-pages -->
+    <div class="spg" data-pg="pstyle" hidden>
+      <div class="sback"><button data-go="main">‹ Settings</button><h2>Picking style</h2></div>
+      <button class="popt" data-pstyle="cards"><b>One game at a time</b><small>Each game gets its own screen, then a summary to lock them in.</small></button>
+      <button class="popt" data-pstyle="list"><b>The list</b><small>Every game on one screen.</small></button>
+      <p class="fl-fine">Either way, you can always see and change your picks on the Picks tab.</p>
+    </div>
     <div class="spg" data-pg="look" hidden>
       <div class="sback"><button data-go="main">‹ Settings</button><h2>Light / dark</h2></div>
       <div class="nbox"><div class="seg" id="themeSeg"><button data-theme-set="auto">Auto</button><button data-theme-set="light">Light</button><button data-theme-set="dark">Dark</button></div>
@@ -866,6 +914,8 @@
   </div>
 </div>
 
+<div id="flowSheet" role="dialog" aria-modal="true" aria-label="Make your picks"><div class="fl" id="flowBody"></div></div>
+<div id="flowAsk" role="dialog" aria-modal="true"><div class="sheet" id="flowAskBody"></div></div>
 <div id="confSheet" role="dialog" aria-modal="true" aria-label="Are you sure?">
   <div class="sheet">
     <h2 id="cfTitle" style="margin:4px 0 8px">Are you sure?</h2>
@@ -970,7 +1020,7 @@
 
 <script>
   // ---------- Who is this? (key comes from the personal link, then is remembered) ----------
-  const APP_VERSION = '2.36.1';
+  const APP_VERSION = '2.37.0';
   const params = new URLSearchParams(location.search);
   const urlKey = (params.get('k') || '').toLowerCase();
   let KEY = '';
@@ -1128,8 +1178,112 @@
   function res(r){return r==='W'?' <span class="W">✓</span>':r==='L'?' <span class="L">✗</span>':'';}
   function showMsg(html){document.getElementById('main').innerHTML=`<div class="empty">${html}</div>`;}
 
+
+  // ---------- One game at a time (2.37.0) ----------
+  // Only during the playoffs, and only once the playoff week is the current week (the same moment the
+  // new-week notification goes out). Everyone is asked to try it once; after that it's their choice.
+  // localStorage: nflpicks_pstyle (cards|list), nflpicks_flowtried (1 = finished once),
+  // nflpicks_flowpop (times the popup showed, max 3), nflpicks_flowstop (1 = don't ask again).
+  const FS={get(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } }, set(k,v){ try{ localStorage.setItem(k,v); }catch(e){} }};
+  const FLOW_MAX=3; let flowShownThisOpen=false;
+  const flow={ids:[],i:0,adv:null};
+  function flowOn(){ const c=String(state&&state.currentWeek||'').split('|'); return !!(state&&c[1]==='3'&&state.selected===state.currentWeek); }
+  function pStyle(){ return FS.get('nflpicks_pstyle')==='list'?'list':'cards'; }
+  const tName=t=>t&&(t.name||t)||'';
+  function flowWk(){ return (((state.weeks||[]).find(w=>w.key===state.selected)||{}).label||'').split(' · ')[0]; }
+  function flowGames(){ const now=Date.now(); return (state.games||[]).filter(g=>now<new Date(g.kickoff).getTime()&&!(g.mine&&g.mine.locked)&&!/TBD/i.test(tName(g.away)+tName(g.home))); }
+  function flowCta(s){
+    if(!flowOn()||pStyle()==='list') return '';
+    const left=flowGames().filter(g=>!(g.mine&&g.mine.pick)).length; if(!left) return '';
+    return `<button class="fcta" data-flow="start"><span><b>Make your ${esc(flowWk())} picks</b><small>${left} game${left===1?'':'s'} · one at a time</small></span><span>›</span></button>`;
+  }
+  function flowStart(){
+    const gs=flowGames(); if(!gs.length){ toast('Nothing left to pick this week.'); return; }
+    flow.ids=gs.map(g=>g.id); const first=gs.findIndex(g=>!(g.mine&&g.mine.pick)); flow.i=first<0?gs.length:first;
+    document.getElementById('flowSheet').classList.add('on'); flowDraw();
+  }
+  function flowClose(){ clearTimeout(flow.adv); document.getElementById('flowSheet').classList.remove('on'); render(); }
+  function flowWhen(g){ const d=new Date(g.kickoff); return esc(flowWk())+' · '+d.toLocaleDateString([], {weekday:'short',month:'short',day:'numeric'})+' · '+d.toLocaleTimeString([], {hour:'numeric',minute:'2-digit'}); }
+  function flowDraw(){
+    const el=document.getElementById('flowBody'), n=flow.ids.length;
+    const dots=flow.ids.map((_,j)=>`<i class="${j<flow.i?'d':j===flow.i?'c':''}"></i>`).join('');
+    if(flow.i<n){
+      const g=state.games.find(x=>x.id===flow.ids[flow.i]); if(!g){ flow.i=n; return flowDraw(); }
+      const mp=g.mine&&g.mine.pick;
+      const team=t=>`<button class="fl-team${mp===t.abbr?' on':mp?' off':''}" data-fp="${esc(t.abbr)}">${t.logo?`<img src="${esc(t.logo)}" alt="">`:''}<div class="bn">${esc(t.name)}</div><div class="bs">${esc(t.record||'')}</div>${mp===t.abbr?'<div class="chk">✓ Your pick</div>':''}</button>`;
+      el.innerHTML=`<div class="fl-top">${flow.i?'<button data-flow="back">‹ Back</button>':'<span></span>'}<span>Game ${flow.i+1} of ${n}</span><button class="x" data-flow="close" aria-label="Close">✕</button></div>
+        <div class="fl-dots">${dots}</div><div class="fl-when">${flowWhen(g)}</div>
+        ${team(g.away)}
+        ${g.canTie?`<button class="fl-at${mp==='TIE'?' on':''}" data-fp="TIE">@<small>${mp==='TIE'?'You picked a tie':'tap for a tie'}</small></button>`:'<div class="fl-at">@</div>'}
+        ${team(g.home)}
+        <div class="fl-hint">${mp?(flow.i<n-1?'Next game in a moment…':'Your picks are next…'):'Tap the team you think will win.'}</div>`;
+      return;
+    }
+    const rows=flow.ids.map((id,j)=>{ const g=state.games.find(x=>x.id===id); if(!g) return ''; const mp=g.mine&&g.mine.pick;
+      const win=mp==='TIE'?null:(mp===g.away.abbr?g.away:mp===g.home.abbr?g.home:null), lose=win===g.away?g.home:g.away;
+      const day=new Date(g.kickoff).toLocaleDateString([], {weekday:'short',month:'short',day:'numeric'});
+      return `<div class="fl-row">${win&&win.logo?`<img src="${esc(win.logo)}" alt="">`:'<span style="width:30px;text-align:center">'+(mp==='TIE'?'🤝':'—')+'</span>'}<div><b>${win?esc(win.name):mp==='TIE'?'Tie':'No pick yet'}</b><small>${win?'over '+esc(lose.name):esc(tName(g.away))+' @ '+esc(tName(g.home))} · ${esc(day)}</small></div><button data-fgo="${j}">${mp?'Change':'Pick'}</button></div>`; }).join('');
+    const sb=state.props&&flow.ids.indexOf(state.props.gameId)>=0&&!state.props.locked;
+    el.innerHTML=`<div class="fl-top"><button data-flow="back">‹ Back</button><span>All set</span><button class="x" data-flow="close" aria-label="Close">✕</button></div>
+      <h2>Your ${esc(flowWk())} picks</h2>${rows}
+      ${sb?'<button class="nbtn" data-flow="props">🏈 Go to your Super Bowl props</button>':''}
+      <button class="nbtn${sb?' alt':''}" data-flow="lock">🔒 Lock them in</button><button class="nbtn alt" data-flow="leave">Leave them unlocked</button>
+      <p class="fl-fine">Unlocked picks still count and lock on their own at kickoff. You can change them until then.</p>`;
+  }
+  function flowDone(){
+    flowClose();
+    if(FS.get('nflpicks_flowtried')==='1') return;
+    FS.set('nflpicks_flowtried','1');
+    setTimeout(()=>flowAsk('keep'),1200);
+  }
+  function flowAsk(kind){
+    const b=document.getElementById('flowAskBody');
+    if(kind==='keep') b.innerHTML=`<div class="em">🙌</div><h2>How'd you like it?</h2><p>Want to keep picking one game at a time?</p>
+      <button class="nbtn" data-flowask="keep">Keep the new way</button><button class="nbtn alt" data-flowask="list">Go back to the list</button>
+      <p class="fl-fine">You can switch any time in Settings → Picking style.</p>`;
+    else { const last=Number(FS.get('nflpicks_flowpop')||0)>=FLOW_MAX; const wc=flowWk()==='Wild Card';
+      b.innerHTML=`<div class="em">🏈</div><h2>New for the playoffs:<br>one game at a time</h2><p>Greco Picks now walks you through each game on its own screen. Give it a try for ${wc?'Wild Card weekend':'this week'}. When you're done, you can keep it or go back to the list.</p>
+      <button class="nbtn" data-flowask="try">Let's try it</button>${last?'<button class="linkbtn" data-flowask="stop">Don\'t ask me again</button>':''}`; }
+    const tt=document.getElementById('toast'); if(tt) tt.style.display='none';   // don't cover the buttons
+    document.getElementById('flowAsk').classList.add('on');
+  }
+  // First open during the playoffs: ask everyone to try it (up to 3 times if they quit before finishing).
+  function flowMaybeAsk(){
+    if(flowShownThisOpen||!state||view!=='picks'||!flowOn()) return;
+    if(FS.get('nflpicks_flowtried')==='1'||FS.get('nflpicks_flowstop')==='1') return;
+    if(!flowGames().some(g=>!(g.mine&&g.mine.pick))) return;
+    if(document.querySelector('[role=dialog].on,#settings.on,#help.on,#profile.on')) return;
+    const n=Number(FS.get('nflpicks_flowpop')||0); if(n>=FLOW_MAX){ FS.set('nflpicks_flowstop','1'); return; }
+    flowShownThisOpen=true; FS.set('nflpicks_flowpop',String(n+1)); flowAsk('try');
+  }
+  document.addEventListener('click',e=>{
+    const fp=e.target.closest('[data-fp]');
+    if(fp&&document.getElementById('flowSheet').classList.contains('on')){
+      const id=flow.ids[flow.i]; pick(id,fp.dataset.fp); flowDraw();
+      clearTimeout(flow.adv); flow.adv=setTimeout(()=>{ if(!document.getElementById('flowSheet').classList.contains('on')) return; flow.i++; flowDraw(); },650);
+      return;
+    }
+    const fg=e.target.closest('[data-fgo]'); if(fg){ clearTimeout(flow.adv); flow.i=Number(fg.dataset.fgo); flowDraw(); return; }
+    const f=e.target.closest('[data-flow]');
+    if(f){ const a=f.dataset.flow; clearTimeout(flow.adv);
+      if(a==='start') flowStart();
+      else if(a==='back'){ flow.i=Math.max(0,flow.i-1); flowDraw(); }
+      else if(a==='close') flowClose();
+      else if(a==='lock'){ const ids=flow.ids.filter(id=>{ const g=state.games.find(x=>x.id===id); return g&&g.mine&&g.mine.pick; }); lockGames(ids,'Locked in'); if(!(state.props&&ids.indexOf(state.props.gameId)>=0&&!state.props.locked&&!(state.props.mine&&state.props.mine.sa!=null))) flowDone(); }
+      else if(a==='leave') flowDone();
+      else if(a==='props'){ flowClose(); setTimeout(()=>{ const el=document.getElementById('tbCard'); if(el) el.scrollIntoView({behavior:'smooth',block:'center'}); },150); }
+      return; }
+    const k=e.target.closest('[data-flowask]');
+    if(k){ const a=k.dataset.flowask; document.getElementById('flowAsk').classList.remove('on');
+      if(a==='try') flowStart();
+      else if(a==='stop') FS.set('nflpicks_flowstop','1');
+      else if(a==='keep'){ FS.set('nflpicks_pstyle','cards'); render(); }
+      else if(a==='list'){ FS.set('nflpicks_pstyle','list'); render(); }
+      return; }
+    const ps=e.target.closest('[data-pstyle]'); if(ps){ FS.set('nflpicks_pstyle',ps.dataset.pstyle); if(ps.dataset.pstyle==='cards') FS.set('nflpicks_flowtried','1'); setSum(); render(); }
+  });
   function tbHelp(){ const off=!!(state&&state.tbWeekly===false), a=document.getElementById('faqTb'), b=document.getElementById('faqTbOff'); if(a) a.hidden=off; if(b) b.hidden=!off; }
-  function render(){ tbHelp();
+  function render(){ tbHelp(); setTimeout(flowMaybeAsk,400);
     const s=state; if(!s) return;
     updateVer();
     noteNames(s.players); document.getElementById('hi').innerHTML='<span class="avwrap'+(avSpot()?' spot':'')+'">'+(avSpot()?avMe('',s.me.name):av(s.me.id,'',s.me.name,badgeOf(s.me.id)))+(avSpot()?'<span class="avplus">+</span><span class="avbubble">Pick your avatar!</span>':'')+'</span><span class="hin"><b>'+esc(s.me.name)+'</b>'+(TEAMN[s.me.id]?'<small>'+esc(TEAMN[s.me.id])+'</small>':'')+'</span>';
@@ -1194,7 +1348,7 @@
     const todo=[T.open?`<a class="tg warn" data-jump="open">${T.open} to pick</a>`:'',tbNeeded()?(sbSel()?`<a class="tg warn" data-jump="tb">🏈 Props</a>`:`<a class="tg warn" data-jump="tb">🎯 Tiebreaker</a>`):''].filter(Boolean).join('');
     const wk=esc(((s.weeks||[]).find(w=>w.key===s.selected)||{}).label||'').split(' · ')[0];
     const head=`<div class="wline"><b>${wk}</b><span>${mineN} of ${total} picked${lockedN?' · '+lockedN+' locked':''}</span>${todo||(T.open+T.picked===0&&!tbNeeded()?'<span class="ok">✓ All set</span>':'')}</div>${tieTip()}`;
-    return head+slots.map(sl=>{
+    return head+flowCta(s)+slots.map(sl=>{
       const op=slotOpen(sl), fin=sl.games.every(g=>g.status==='final');
       let act;
       if(sl.c.picked) act=`<button class="lkslot" data-lockslot="${esc(sl.id)}">🔒 Lock ${sl.c.picked}</button>`;
@@ -2906,6 +3060,7 @@
     if(!q('svTheme')) return;
     let th='auto', tt=''; try{ th=localStorage.getItem('nflpicks_theme')||'auto'; tt=localStorage.getItem('nflpicks_tteam')||''; }catch(e){}
     q('svTheme').textContent={auto:'Auto',light:'Light',dark:'Dark'}[th]||'Auto';
+    if(q('pstyleGrp')){ q('pstyleGrp').hidden=!flowOn(); q('svPstyle').textContent=pStyle()==='list'?'The list':'One at a time'; document.querySelectorAll('[data-pstyle]').forEach(b=>b.classList.toggle('on',b.dataset.pstyle===pStyle())); }
     const t=THEMES.find(x=>x.id===tt);
     q('svTeam').innerHTML=`<i class="ssw" style="background:${t?(t.ink||t.bar):'#0b1f3a'}"></i>${esc(t?(t.set==='Eagles'?'Eagles · '+t.name:t.name):'Greco Picks')}`;
     let st='loading'; try{ st=pushStatus(); }catch(e){}
