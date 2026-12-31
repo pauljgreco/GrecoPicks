@@ -24,7 +24,7 @@
  * Put the app's address in AppURL on the Settings tab and showLinks will use it.
  */
 
-const SCRIPT_VERSION = '2.37.0';   // shown in the app (⚙). Use the same number in the deployment description.
+const SCRIPT_VERSION = '26.12.31';   // shown in the app (⚙). Use the same number in the deployment description.
 const TZ = 'America/New_York';
 const TABS = { SETTINGS: 'Settings', PLAYERS: 'Players', GAMES: 'Games', PICKS: 'Picks', RECORDS: 'Records', PREVIEW: 'Preview',
   TIEBREAK: 'Tiebreakers', GAMES_ARCH: 'Games Archive', PICKS_ARCH: 'Picks Archive' };
@@ -264,9 +264,9 @@ function noteSeen_(key, v, d, n) {
     const vals = sh.getDataRange().getValues();
     for (let i = 1; i < vals.length; i++) {
       if (String(vals[i][0]).trim().toUpperCase() !== me.id) continue;
+      sh.getRange(i + 1, 14).setNumberFormat('@');  // text first, so a date-style version like 26.12.31 isn't read as a date
       sh.getRange(i + 1, 13, 1, 4).setValues([[new Date(), v || vals[i][13] || '', d || vals[i][14] || '', n || vals[i][15] || '']]);
       sh.getRange(i + 1, 13).setNumberFormat('m/d h:mm AM/PM');
-      sh.getRange(i + 1, 14).setNumberFormat('@');
       break;
     }
     cache.put('seen_' + me.id, sig, 600);
@@ -2107,7 +2107,7 @@ function updateNotice_(key) {
   requireAdmin_(key);
   if (!String(settings_().OneSignalKey || '').trim()) throw new Error('Notifications aren\'t set up (OneSignalKey).');
   const older = v => { if (!v) return true; const a = String(v).split('.').map(Number), b = SCRIPT_VERSION.split('.').map(Number);
-    for (let i = 0; i < 3; i++) { if ((a[i] || 0) !== (b[i] || 0)) return (a[i] || 0) < (b[i] || 0); } return false; };
+    for (let i = 0; i < Math.max(a.length, b.length); i++) { if ((a[i] || 0) !== (b[i] || 0)) return (a[i] || 0) < (b[i] || 0); } return false; };
   const sent = sentSet_(), out = { sent: [], skipped: [] };
   players_().filter(p => p.active && older(p.appVersion)).forEach(p => {
     const k = 'UPD|' + SCRIPT_VERSION + '|' + p.id;
